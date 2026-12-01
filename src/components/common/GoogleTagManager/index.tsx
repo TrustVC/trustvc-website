@@ -19,7 +19,7 @@ interface GoogleTagManagerProps {
 export const GoogleTagManager = ({
   gtmContainerId,
   ga4TagId,
-}: GoogleTagManagerProps) => {
+}: Readonly<GoogleTagManagerProps>) => {
   useEffect(() => {
     // GA4 direct tracking
     if (ga4TagId) {
@@ -30,7 +30,7 @@ export const GoogleTagManager = ({
     if (gtmContainerId && !document.getElementById('gtm-script')) {
       window.dataLayer = window.dataLayer || []
       window.dataLayer.push({
-        'gtm.start': new Date().getTime(),
+        'gtm.start': Date.now(),
         event: 'gtm.js',
       })
 

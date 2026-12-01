@@ -71,7 +71,6 @@ interface DocumentTransferMessageProps {
   title: string
   isSuccess: boolean
   children: React.ReactNode
-  isButtonMetamaskInstall?: boolean
   isConfirmationMessage?: boolean
   onConfirmationAction?: () => void
   setShowEndorsementChain: (payload: boolean) => void
@@ -132,8 +131,11 @@ export const DocumentTransferMessage: FunctionComponent<
   )
 }
 
-interface MessageProps {
+interface AddressMessageProps {
   address?: string
+}
+
+interface MessageProps {
   error?: string
   beneficiaryTitle?: string
   beneficiaryAddress?: string
@@ -265,13 +267,13 @@ export const MessageDischargeObligation: FunctionComponent<MessageProps> = ({
   )
 }
 
-export const MessageTransferBeneficiary: FunctionComponent<MessageProps> = ({
-  address,
-}) => {
+export const MessageTransferBeneficiary: FunctionComponent<
+  AddressMessageProps
+> = ({ address }) => {
   return <MessageTransfer beneficiaryAddress={address} />
 }
 
-export const MessageTransferHolder: FunctionComponent<MessageProps> = ({
+export const MessageTransferHolder: FunctionComponent<AddressMessageProps> = ({
   address,
 }) => {
   return <MessageTransfer holderAddress={address} />
@@ -335,7 +337,6 @@ interface ShowDocumentTransferMessageOptionProps {
   beneficiaryAddress?: string
   holderTitle?: string
   holderAddress?: string
-  isButtonMetamaskInstall?: boolean
   onConfirmationAction?: () => void
   isConfirmationMessage?: boolean
 }
@@ -350,7 +351,6 @@ export const showDocumentTransferMessage = (
     <DocumentTransferMessage
       title={title}
       isSuccess={option.isSuccess}
-      isButtonMetamaskInstall={option.isButtonMetamaskInstall}
       onConfirmationAction={option.onConfirmationAction}
       isConfirmationMessage={option.isConfirmationMessage}
       setShowEndorsementChain={setShowEndorsementChain}

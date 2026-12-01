@@ -115,7 +115,7 @@ const LIGHT_THEME: typeof DARK_THEME = {
   accentTintStrong: 'rgba(91, 91, 179, 0.1)',
 }
 
-const Settings = ({ isDarkMode }: SettingsProps) => {
+const Settings = ({ isDarkMode }: Readonly<SettingsProps>) => {
   const theme = isDarkMode ? DARK_THEME : LIGHT_THEME
   const [activeTab, setActiveTab] = useState<'addressBook' | 'resolver'>(
     'addressBook'

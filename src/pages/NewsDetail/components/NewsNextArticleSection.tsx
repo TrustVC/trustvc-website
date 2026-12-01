@@ -17,7 +17,7 @@ const NewsNextArticleSection = ({
   nextArticleImageUrl,
   nextPublishedDateLabel,
   nextArticleReadTime,
-}: NewsNextArticleSectionProps) => {
+}: Readonly<NewsNextArticleSectionProps>) => {
   return (
     <div className="news-next-container mt-12 w-full rounded-2xl p-5 sm:p-7 border border-[#A9B2BB54] bg-cover bg-center">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">

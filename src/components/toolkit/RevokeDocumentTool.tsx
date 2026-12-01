@@ -156,7 +156,9 @@ const renderConnectPrompt = ({
   )
 }
 
-const RevokeDocumentTool = ({ isDarkMode }: RevokeDocumentToolProps) => {
+const RevokeDocumentTool = ({
+  isDarkMode,
+}: Readonly<RevokeDocumentToolProps>) => {
   const {
     account,
     providerType,

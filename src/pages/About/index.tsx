@@ -7,7 +7,7 @@ interface AboutProps {
   isDarkMode: boolean
 }
 
-const About = ({ isDarkMode }: AboutProps) => (
+const About = ({ isDarkMode }: Readonly<AboutProps>) => (
   <div className="w-full">
     <div className="max-w-[1440px] mx-auto px-8 sm:px-16 lg:px-20 pt-[112px] pb-16">
       {/* Hero */}

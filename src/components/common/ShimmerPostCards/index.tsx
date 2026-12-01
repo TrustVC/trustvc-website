@@ -3,7 +3,10 @@ interface ShimmerPostCardsProps {
   isDarkMode: boolean
 }
 
-const ShimmerPostCards = ({ count = 4, isDarkMode }: ShimmerPostCardsProps) => {
+const ShimmerPostCards = ({
+  count = 4,
+  isDarkMode,
+}: Readonly<ShimmerPostCardsProps>) => {
   const imgBg = isDarkMode ? 'bg-[#2A313B]' : 'bg-[#E6EBFF]'
   const lineBg = isDarkMode ? 'bg-[#36404D]' : 'bg-[#DCE3EA]'
   const cardBg = isDarkMode

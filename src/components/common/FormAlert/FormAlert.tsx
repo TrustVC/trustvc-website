@@ -14,7 +14,11 @@ const getAlertClassName = (
     : 'border border-emerald-500/25 text-emerald-700 bg-emerald-50'
 }
 
-const FormAlert = ({ isDarkMode, error, success }: FormAlertProps) => {
+const FormAlert = ({
+  isDarkMode,
+  error,
+  success,
+}: Readonly<FormAlertProps>) => {
   const message = error || success
   if (!message) return null
 

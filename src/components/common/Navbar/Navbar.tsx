@@ -34,9 +34,11 @@ const LIGHT_THEME = {
   inactiveText: INACTIVE_LINK_COLOR.light,
 }
 
-const Navbar = ({ isDarkMode, setIsDarkMode: _setIsDarkMode }: NavbarProps) => {
+const Navbar = ({
+  isDarkMode,
+  setIsDarkMode: _setIsDarkMode,
+}: Readonly<NavbarProps>) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [_isEcosystemOpen, setIsEcosystemOpen] = useState(false)
   const [isVerticalsOpen, setIsVerticalsOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
   const verticalsRef = useRef<HTMLDivElement>(null)
@@ -56,7 +58,6 @@ const Navbar = ({ isDarkMode, setIsDarkMode: _setIsDarkMode }: NavbarProps) => {
         !navRef.current.contains(e.target as Node)
       ) {
         setIsMobileMenuOpen(false)
-        setIsEcosystemOpen(false)
         setIsVerticalsOpen(false)
       }
       if (
@@ -87,7 +88,6 @@ const Navbar = ({ isDarkMode, setIsDarkMode: _setIsDarkMode }: NavbarProps) => {
               onClick={() => {
                 setIsMobileMenuOpen(!isMobileMenuOpen)
                 if (isMobileMenuOpen) {
-                  setIsEcosystemOpen(false)
                   setIsVerticalsOpen(false)
                 }
               }}

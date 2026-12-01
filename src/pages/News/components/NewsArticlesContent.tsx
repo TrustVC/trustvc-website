@@ -27,7 +27,7 @@ const NewsArticlesContent = ({
   hasMoreArticles,
   loadMoreAnchorRef,
   getReadTimeText,
-}: NewsArticlesContentProps) => {
+}: Readonly<NewsArticlesContentProps>) => {
   const shellSurfaceClass = clsx(
     'rounded-2xl overflow-hidden border',
     isDarkMode

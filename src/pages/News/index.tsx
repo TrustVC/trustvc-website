@@ -37,7 +37,7 @@ const NewsListFallback = ({ isDarkMode }: { isDarkMode: boolean }) => (
   </div>
 )
 
-const News = ({ isDarkMode }: NewsProps) => {
+const News = ({ isDarkMode }: Readonly<NewsProps>) => {
   const {
     articles,
     loading,

@@ -85,7 +85,7 @@ const CarouselSlide = ({
   image,
   stats,
   link,
-}: CarouselSlideProps) => {
+}: Readonly<CarouselSlideProps>) => {
   return (
     <div className="relative px-2 max-w-[1280px] m-4 flex flex-col lg:flex-row sm:min-h-[444px] md:min-h-[410px] lg:min-h-[380px] xl:min-h-[360px]">
       <div className="inset-0 z-20 w-full h-full flex flex-col lg:flex-row">
@@ -134,7 +134,9 @@ const CarouselSlide = ({
   )
 }
 
-const CarouselControlBar = ({ swiperRef }: CarouselControlBarProps) => {
+const CarouselControlBar = ({
+  swiperRef,
+}: Readonly<CarouselControlBarProps>) => {
   return (
     <div
       className="flex items-center justify-center gap-4 text-neutral-30"
@@ -173,7 +175,7 @@ const CarouselControlBar = ({ swiperRef }: CarouselControlBarProps) => {
   )
 }
 
-const Carousel = ({ isDarkMode }: CarouselProps) => {
+const Carousel = ({ isDarkMode }: Readonly<CarouselProps>) => {
   const swiperRef = useRef<SwiperInstance | null>(null)
 
   return (

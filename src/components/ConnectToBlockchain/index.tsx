@@ -42,7 +42,7 @@ const ConnectToBlockchainHeaderItem = ({
   isConnected,
   onClick,
   ...props
-}: ConnectToBlockchainHeaderItemProps) => {
+}: Readonly<ConnectToBlockchainHeaderItemProps>) => {
   return (
     <button
       type="button"
@@ -70,7 +70,7 @@ const ConnectToBlockchainHeaderItem = ({
 const ConnectToBlockchainHeader = ({
   selectedWalletType,
   setSelectedWalletType,
-}: ConnectToBlockchainHeaderProps) => {
+}: Readonly<ConnectToBlockchainHeaderProps>) => {
   const { providerType, account } = useProviderContext()
   const magicIconSrc = getMagicLinkIconSrc()
   const WalletConnectMethods = [

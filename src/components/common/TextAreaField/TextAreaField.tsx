@@ -25,7 +25,7 @@ const TextAreaField = ({
   rows = 4,
   error,
   onBlur,
-}: TextAreaFieldProps) => {
+}: Readonly<TextAreaFieldProps>) => {
   const errorClassName = error ? 'border-red-500 focus:border-red-500' : ''
   return (
     <div className="flex flex-col gap-2">

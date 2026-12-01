@@ -5,7 +5,9 @@ type SentryErrorBoundaryProps = {
   children: ReactNode
 }
 
-export const SentryErrorBoundary = ({ children }: SentryErrorBoundaryProps) => (
+export const SentryErrorBoundary = ({
+  children,
+}: Readonly<SentryErrorBoundaryProps>) => (
   <Sentry.ErrorBoundary
     fallback={
       <div

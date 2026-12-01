@@ -25,7 +25,7 @@ const SelectField = ({
   onChange,
   error,
   onBlur,
-}: SelectFieldProps) => {
+}: Readonly<SelectFieldProps>) => {
   const options: { value: EnquiryType; label: string }[] = [
     { value: '', label: 'Select an option.' },
     { value: 'General_Enquiry', label: 'General Enquiry' },

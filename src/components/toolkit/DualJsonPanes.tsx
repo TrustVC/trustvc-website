@@ -34,7 +34,7 @@ const DualJsonPanes = ({
   runLabel,
   runDisabled,
   isDarkMode,
-}: DualJsonPanesProps) => (
+}: Readonly<DualJsonPanesProps>) => (
   <div className="flex flex-col lg:flex-row lg:items-center gap-4 w-full min-w-0">
     <div className="w-full lg:flex-1 min-w-0">
       <JsonPanel

@@ -50,7 +50,7 @@ const ToolkitSection = ({
   active,
   onChange,
   isDarkMode,
-}: ToolkitSectionProps) => {
+}: Readonly<ToolkitSectionProps>) => {
   const copy = TOOL_COPY[active]
   const [encryptSampleTick, setEncryptSampleTick] = useState(0)
 

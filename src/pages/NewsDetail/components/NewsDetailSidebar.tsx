@@ -21,7 +21,7 @@ const NewsDetailSidebar = ({
   updatedDateLabel,
   showUpdatedDate,
   categories,
-}: NewsDetailSidebarProps) => {
+}: Readonly<NewsDetailSidebarProps>) => {
   const panelTextClass = isDarkMode ? 'text-[#A9B2BB]' : 'text-[#5B6571]'
 
   return (

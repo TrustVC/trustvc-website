@@ -32,7 +32,7 @@ const fieldClass = (isDarkMode: boolean) =>
 const EncryptDecryptTool = ({
   isDarkMode,
   sampleTick = 0,
-}: EncryptDecryptToolProps) => {
+}: Readonly<EncryptDecryptToolProps>) => {
   const [mode, setMode] = useState<'encrypt' | 'decrypt'>('encrypt')
   const [key, setKey] = useState('')
   const [url, setUrl] = useState('')

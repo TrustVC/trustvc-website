@@ -82,7 +82,11 @@ const renderThumbnail = (item: AttachmentItem, isDarkMode: boolean) => {
   )
 }
 
-export function FileItem({ item, onRemove, isDarkMode }: FileItemProps) {
+export function FileItem({
+  item,
+  onRemove,
+  isDarkMode,
+}: Readonly<FileItemProps>) {
   const { id, filename } = item
   const displayName = truncateFilename(filename, 36)
   const isError = item.status === 'error'

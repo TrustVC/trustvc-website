@@ -22,7 +22,7 @@ const getCategoryButtonClassName = (isActive: boolean, isDarkMode: boolean) => {
     : 'bg-neutral-60/60 text-[#30333B] hover:text-neutral-10'
 }
 
-const Partners = ({ isDarkMode }: PartnersProps) => {
+const Partners = ({ isDarkMode }: Readonly<PartnersProps>) => {
   const [activeCategory, setActiveCategory] = useState('All')
 
   const filtered =

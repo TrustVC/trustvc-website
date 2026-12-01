@@ -8,7 +8,10 @@ interface NewsDetailBodyProps {
   blocks?: PortableTextBlock[]
 }
 
-const NewsDetailBody = ({ isDarkMode, blocks }: NewsDetailBodyProps) => {
+const NewsDetailBody = ({
+  isDarkMode,
+  blocks,
+}: Readonly<NewsDetailBodyProps>) => {
   const articleBodyClass = clsx(
     'news-article-body mt-8 max-w-3xl mx-auto space-y-6 text-[15px] leading-7',
     isDarkMode ? 'text-[#A9B2BB]' : 'text-[#3D444D]'

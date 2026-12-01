@@ -5,7 +5,7 @@ interface LogoProps {
   isDarkMode: boolean
 }
 
-const Logo = ({ isDarkMode }: LogoProps) => {
+const Logo = ({ isDarkMode }: Readonly<LogoProps>) => {
   const id = useId()
   const gradientId = `logo-gradient-${id}`
 

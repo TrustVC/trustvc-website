@@ -24,7 +24,7 @@ export interface ConnectToMetamaskModelProps {
 export const ConnectToMetamaskModelComponent = ({
   showOnNewConnectWarningMessage = false,
   handleContinue,
-}: ConnectToMetamaskModelProps) => {
+}: Readonly<ConnectToMetamaskModelProps>) => {
   const { providerType, account, disconnectWallet } = useProviderContext()
 
   const handleDisconnect = async () => {

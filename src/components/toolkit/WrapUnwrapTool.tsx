@@ -19,7 +19,7 @@ type WrapUnwrapToolProps = {
   isDarkMode: boolean
 }
 
-const WrapUnwrapTool = ({ isDarkMode }: WrapUnwrapToolProps) => {
+const WrapUnwrapTool = ({ isDarkMode }: Readonly<WrapUnwrapToolProps>) => {
   const [mode, setMode] = useState<'wrap' | 'unwrap'>('wrap')
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
