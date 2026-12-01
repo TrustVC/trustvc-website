@@ -63,6 +63,42 @@ export const getCurrentProvider = (): providers.Provider | undefined => {
   return currentProvider
 }
 
+// A Magic session may expose no accounts until eth_requestAccounts is sent.
+const listWalletAccounts = async (
+  provider: providers.Web3Provider,
+  isMagic: boolean
+): Promise<string[]> => {
+  const accounts = await provider.listAccounts()
+  if (accounts.length > 0 || !isMagic) return accounts
+  try {
+    await provider.send('eth_requestAccounts', [])
+    return await provider.listAccounts()
+  } catch {
+    /* Magic may still resolve address via getInfo in initializeMagicSigner */
+    return accounts
+  }
+}
+
+// The connected address and what to use as providerOrSigner, or undefined when
+// the wallet has no account. magicRef is read only after the account lookup.
+const resolveWalletAccount = async (
+  provider: providers.Web3Provider,
+  isMagic: boolean,
+  magicRef: React.MutableRefObject<Magic | null>
+): Promise<
+  { address: string; signer: providers.Provider | ethers.Signer } | undefined
+> => {
+  const accounts = await listWalletAccounts(provider, isMagic)
+  if (accounts.length > 0) {
+    await provider.send('eth_requestAccounts', [])
+    const signer = provider.getSigner()
+    return { address: await signer.getAddress(), signer }
+  }
+  if (!isMagic || !magicRef.current) return undefined
+  const magicAddr = await fetchMagicEthereumAddress(magicRef.current)
+  return magicAddr ? { address: magicAddr, signer: provider } : undefined
+}
+
 export interface ProviderContextProps {
   providerType: SIGNER_TYPE
   upgradeToMetaMaskSigner: () => Promise<void>
@@ -277,34 +313,19 @@ export const ProviderContextProvider: FunctionComponent<
     if (!provider) return
 
     try {
-      if (provider instanceof ethers.providers.Web3Provider) {
-        let accounts = await provider.listAccounts()
-        if (accounts.length === 0 && providerType === SIGNER_TYPE.MAGIC) {
-          try {
-            await provider.send('eth_requestAccounts', [])
-            accounts = await provider.listAccounts()
-          } catch {
-            /* Magic may still resolve address via getInfo in initializeMagicSigner */
-          }
-        }
-        if (accounts.length > 0) {
-          await provider.send('eth_requestAccounts', [])
-          const signer = provider.getSigner()
-          const address = await signer.getAddress()
-          setAccount(address)
-          setProviderOrSigner(signer)
-          setNetworkChangeLoading(false)
-          return
-        }
-        if (providerType === SIGNER_TYPE.MAGIC && magicRef.current) {
-          const magicAddr = await fetchMagicEthereumAddress(magicRef.current)
-          if (magicAddr) {
-            setAccount(magicAddr)
-            setProviderOrSigner(provider)
-            setNetworkChangeLoading(false)
-            return
-          }
-        }
+      const wallet =
+        provider instanceof ethers.providers.Web3Provider
+          ? await resolveWalletAccount(
+              provider,
+              providerType === SIGNER_TYPE.MAGIC,
+              magicRef
+            )
+          : undefined
+      if (wallet) {
+        setAccount(wallet.address)
+        setProviderOrSigner(wallet.signer)
+        setNetworkChangeLoading(false)
+        return
       }
       setAccount(undefined)
       setProviderOrSigner(provider)
@@ -458,27 +479,30 @@ export const ProviderContextProvider: FunctionComponent<
    */
   useEffect(() => {
     let cancelled = false
-    const run = async () => {
-      const chainId = defaultChainId as CHAIN_ID
-      const magic = getOrCreateMagic(chainId)
-      if (magic) {
-        try {
-          await preloadMagicSdk(magic)
-          if (cancelled) return
-          const loggedIn = await isMagicUserLoggedIn(magic)
-          if (cancelled) return
-          if (loggedIn) {
-            const addr = await fetchMagicEthereumAddress(magic)
-            if (cancelled) return
-            setProviderType(SIGNER_TYPE.MAGIC)
-            if (addr) setAccount(addr)
-            await updateProviderRef.current(SIGNER_TYPE.MAGIC)
-            return
-          }
-        } catch {
-          /* ignore */
-        }
+    // true when run should stop: cancelled, or the Magic session was restored.
+    // false falls through to MetaMask (not logged in, or any Magic error).
+    const restoreMagic = async (magic: Magic): Promise<boolean> => {
+      try {
+        await preloadMagicSdk(magic)
+        if (cancelled) return true
+        const loggedIn = await isMagicUserLoggedIn(magic)
+        if (cancelled) return true
+        if (!loggedIn) return false
+        const addr = await fetchMagicEthereumAddress(magic)
+        if (cancelled) return true
+        setProviderType(SIGNER_TYPE.MAGIC)
+        if (addr) setAccount(addr)
+        await updateProviderRef.current(SIGNER_TYPE.MAGIC)
+        return true
+      } catch {
+        /* ignore */
+        return false
       }
+    }
+
+    const run = async () => {
+      const magic = getOrCreateMagic(defaultChainId as CHAIN_ID)
+      if (magic && (await restoreMagic(magic))) return
 
       const metamask = await getMetaMaskWallet(false)
       if (cancelled || !metamask) return
