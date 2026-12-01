@@ -20,9 +20,17 @@ import type { AttachmentItem } from '@/types/attachment'
 
 export type EnquiryType = '' | 'General_Enquiry' | 'OpenCerts' | 'TradeTrust'
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const NO_SPACE_OR_AT = /^[^\s@]+$/
+
+// local@domain, one "@", no whitespace, and a "." in the domain with at least one
+// character before it and two after. Same rule as /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
+// checked without a backtracking regex.
 function isValidEmail(value: string): boolean {
-  return EMAIL_REGEX.test(value.trim())
+  const [local, domain, ...rest] = value.trim().split('@')
+  if (rest.length > 0 || domain === undefined) return false
+  if (!NO_SPACE_OR_AT.test(local) || !NO_SPACE_OR_AT.test(domain)) return false
+  const dot = domain.indexOf('.', 1)
+  return dot !== -1 && dot <= domain.length - 3
 }
 
 type ContactFieldErrors = {

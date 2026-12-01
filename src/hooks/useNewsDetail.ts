@@ -12,7 +12,7 @@ import type { NewsArticle, NewsDetailHookResult } from '../types/news'
 const safeFormatDate = (dateStr?: string, fallback = 'Recent'): string => {
   if (!dateStr) return fallback
   const d = new Date(dateStr)
-  return isNaN(d.getTime()) ? fallback : format(d, 'MMMM d, yyyy')
+  return Number.isNaN(d.getTime()) ? fallback : format(d, 'MMMM d, yyyy')
 }
 
 const getReadTimeText = (body?: NewsArticle['body']) => {

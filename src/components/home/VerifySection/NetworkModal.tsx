@@ -312,7 +312,9 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
 
                   {/* Dropdown overlay */}
                   {dropdownOpen && (
+                    // Invisible mouse-only backdrop; keyboard users close with Escape.
                     <div
+                      aria-hidden="true"
                       className="fixed inset-0 z-[9]"
                       onClick={() => setDropdownOpen(false)}
                     />

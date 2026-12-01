@@ -77,7 +77,7 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
    * was reachable by Tab and activated by Enter, but could not be moved through — and with
    * the roving tabIndex below, Tab now leaves the strip rather than walking every credential.
    */
-  const onTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const onTabKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     const last = credentials.length - 1
     let next: number
     switch (event.key) {
@@ -116,7 +116,6 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
           className="vr-vc-tablist"
           role="tablist"
           aria-label="Credentials in this presentation"
-          onKeyDown={onTabKeyDown}
         >
           {credentials.map((credential, index) => {
             const isActive = index === selected
@@ -130,6 +129,8 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
                 }}
                 role="tab"
                 aria-selected={isActive}
+                // Arrow / Home / End move between tabs; the focused tab is always one of these.
+                onKeyDown={onTabKeyDown}
                 aria-controls={`credential-panel-${index}`}
                 // Roving tabIndex: the strip is one Tab stop and the arrow keys move
                 // within it, rather than every credential being its own Tab stop.

@@ -2212,7 +2212,6 @@ p.small {
   border-radius: 8px;
   /* TrustVC/Stroke/Base/Enabled */
   border: 1px solid #a9b2bb;
-  border-radius: 8px;
 }
 
 .gasless-address-input-field:focus-visible {
@@ -4781,7 +4780,6 @@ p.small {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  min-width: 226px;
   padding: 8px;
   gap: 8px;
   flex: 1 1 0;
