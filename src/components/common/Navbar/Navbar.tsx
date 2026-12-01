@@ -40,7 +40,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode: _setIsDarkMode }: NavbarProps) => {
   const [isVerticalsOpen, setIsVerticalsOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
   const verticalsRef = useRef<HTMLDivElement>(null)
-  const mobileMenuRef = useRef<HTMLDivElement>(null)
+  const mobileMenuRef = useRef<HTMLElement>(null)
   const location = useLocation()
   const theme = isDarkMode ? DARK_THEME : LIGHT_THEME
   const isSettingsActive = location.pathname.startsWith('/settings')
@@ -342,9 +342,8 @@ const Navbar = ({ isDarkMode, setIsDarkMode: _setIsDarkMode }: NavbarProps) => {
 
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
-        <div
+        <nav
           ref={mobileMenuRef}
-          role="navigation"
           aria-label="Mobile navigation menu"
           className="lg:hidden absolute top-[88px] left-0 right-0 border-t shadow-lg"
           style={{
@@ -526,7 +525,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode: _setIsDarkMode }: NavbarProps) => {
               </Link>
             </div>
           </div>
-        </div>
+        </nav>
       )}
     </nav>
   )
