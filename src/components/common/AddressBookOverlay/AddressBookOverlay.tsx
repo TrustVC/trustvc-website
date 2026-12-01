@@ -137,6 +137,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
                   <div className="min-w-[32px] min-h-[32px] p-0.5 overflow-hidden rounded-md flex justify-center items-center opacity-[0.33]">
                     <div className="p-1 flex justify-center items-center">
                       <svg
+                        aria-hidden="true"
                         width="16"
                         height="16"
                         viewBox="0 0 16 16"
@@ -151,6 +152,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
                     </div>
                   </div>
                   <svg
+                    aria-hidden="true"
                     width="8"
                     height="32"
                     viewBox="0 0 8 32"
