@@ -21,6 +21,31 @@ const getReadTimeText = (body?: NewsArticle['body']) => {
   return `${minutes} min read`
 }
 
+type MaybeArticle = NewsArticle | null | undefined
+
+// The article, flagged as featured when it is the latest featured article.
+const markFeatured = (
+  data: MaybeArticle,
+  latestFeatured: MaybeArticle
+): NewsArticle | null => {
+  if (!data) return null
+  const featuredSlug = latestFeatured?.slug?.current
+  const isFeaturedBySlug = Boolean(
+    data.slug?.current && featuredSlug && data.slug.current === featuredSlug
+  )
+  return { ...data, featured: isFeaturedBySlug }
+}
+
+// The article listed after this one, or null when it is last or not listed.
+const findNextArticle = (
+  data: MaybeArticle,
+  list: NewsArticle[] | null | undefined
+): NewsArticle | null => {
+  if (!data?.slug?.current || !Array.isArray(list) || !list.length) return null
+  const idx = list.findIndex(a => a.slug?.current === data.slug?.current)
+  return idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null
+}
+
 export const useNewsDetail = (slug?: string): NewsDetailHookResult => {
   const [article, setArticle] = useState<NewsArticle | null>(null)
   const [nextArticle, setNextArticle] = useState<NewsArticle | null>(null)
@@ -52,26 +77,8 @@ export const useNewsDetail = (slug?: string): NewsDetailHookResult => {
 
         if (!isActive) return
 
-        const featuredSlug = latestFeatured?.slug?.current
-        const isFeaturedBySlug = Boolean(
-          data?.slug?.current &&
-          featuredSlug &&
-          data.slug.current === featuredSlug
-        )
-        setArticle(data ? { ...data, featured: isFeaturedBySlug } : null)
-
-        if (data?.slug?.current && Array.isArray(list) && list.length) {
-          const idx = list.findIndex(
-            a => a.slug?.current === data.slug?.current
-          )
-          if (idx >= 0 && idx < list.length - 1) {
-            setNextArticle(list[idx + 1])
-          } else {
-            setNextArticle(null)
-          }
-        } else {
-          setNextArticle(null)
-        }
+        setArticle(markFeatured(data, latestFeatured))
+        setNextArticle(findNextArticle(data, list))
       } catch (err) {
         if (isActive) {
           setArticle(null)
