@@ -207,7 +207,7 @@ const NewsArticlesContent = ({
                 </p>
                 {slug && (
                   <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#5B5BB3]">
-                    Read More
+                    <span>Read More</span>
                     <img
                       src="/images/networks/forward.svg"
                       alt=""

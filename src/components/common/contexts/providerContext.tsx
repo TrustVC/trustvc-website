@@ -222,9 +222,9 @@ export const ProviderContextProvider: FunctionComponent<
     }
   }
 
-  const getMetaMaskWallet = async (
+  const getMetaMaskWallet = (
     throwError: boolean = true
-  ): Promise<providers.Web3Provider | undefined> => {
+  ): providers.Web3Provider | undefined => {
     const { ethereum, web3 } = window
     const injectedWeb3 = ethereum || (web3 && web3.currentProvider)
     if (!injectedWeb3) {
@@ -340,8 +340,7 @@ export const ProviderContextProvider: FunctionComponent<
 
   const initializeMetaMaskSigner = async () => {
     try {
-      const newProvider: ethers.providers.Web3Provider =
-        (await getMetaMaskWallet())!
+      const newProvider: ethers.providers.Web3Provider = getMetaMaskWallet()!
       // Request to connect to MetaMask
       await newProvider.send('eth_requestAccounts', [])
       const chainInfo = getChainInfo(currentChainId ?? defaultChainId)
@@ -504,7 +503,7 @@ export const ProviderContextProvider: FunctionComponent<
       const magic = getOrCreateMagic(defaultChainId as CHAIN_ID)
       if (magic && (await restoreMagic(magic))) return
 
-      const metamask = await getMetaMaskWallet(false)
+      const metamask = getMetaMaskWallet(false)
       if (cancelled || !metamask) return
       const accounts = await metamask.listAccounts()
       if (accounts.length > 0) {

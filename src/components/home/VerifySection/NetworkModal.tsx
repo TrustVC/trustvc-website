@@ -181,17 +181,21 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
     visibleOptions.find(n => n.chainId === selectedChainId) ?? visibleOptions[0]
 
   return (
+    // Backdrop: a click outside the card cancels (Escape does the same from the keyboard).
     <div
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] p-3 sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="network-modal-title"
+      role="presentation"
       onClick={e => {
         if (e.target === e.currentTarget) onCancel()
       }}
     >
       {/* Card */}
-      <div className="nm-card">
+      <div
+        className="nm-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="network-modal-title"
+      >
         {/* Header */}
         <div className="nm-header">
           {/* Green check-circle icon */}

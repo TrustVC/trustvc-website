@@ -68,10 +68,11 @@ export const useRecaptcha = ({
     }
   }, [])
 
-  const getToken = async (): Promise<string> => {
+  // Promise-returning to match the Recaptcha handle's getToken type.
+  const getToken = (): Promise<string> => {
     const grecaptcha = globalThis.window?.grecaptcha
-    if (!grecaptcha || widgetIdRef.current === null) return ''
-    return grecaptcha.getResponse(widgetIdRef.current) || ''
+    if (!grecaptcha || widgetIdRef.current === null) return Promise.resolve('')
+    return Promise.resolve(grecaptcha.getResponse(widgetIdRef.current) || '')
   }
 
   const reset = () => {

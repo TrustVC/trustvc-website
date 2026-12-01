@@ -58,7 +58,7 @@ const VerifySection: React.FC<VerifySectionProps> = ({ isDarkMode }) => {
     loadDocument,
   } = useVerify()
   const { showOverlay, closeOverlay } = useOverlayContext()
-  const handleConnectWallet = async () => {
+  const handleConnectWallet = () => {
     showOverlay(<ConnectToBlockchainModel onClose={closeOverlay} />)
   }
   // Fetch endorsement chain when file is a valid classic ETR or BoE

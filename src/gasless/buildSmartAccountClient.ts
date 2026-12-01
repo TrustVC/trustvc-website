@@ -57,22 +57,23 @@ export async function buildSmartAccountClient(
     bundlerTransport: http(pimlicoUrl),
     client: publicClient,
     paymaster: {
-      async getPaymasterStubData() {
-        return {
+      // viem expects promises here; the values are static, so nothing is awaited.
+      getPaymasterStubData() {
+        return Promise.resolve({
           paymaster: paymasterAddress,
           paymasterData: '0x' as `0x${string}`,
           paymasterVerificationGasLimit: 300_000n,
           paymasterPostOpGasLimit: 150_000n,
           isFinal: false,
-        }
+        })
       },
-      async getPaymasterData() {
-        return {
+      getPaymasterData() {
+        return Promise.resolve({
           paymaster: paymasterAddress,
           paymasterData: '0x' as `0x${string}`,
           paymasterVerificationGasLimit: 300_000n,
           paymasterPostOpGasLimit: 150_000n,
-        }
+        })
       },
     },
     userOperation: {
