@@ -633,7 +633,6 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
             isMagicDemo={false}
             isTransferableDocument={false}
             isExpired={!!isExpired}
-            isSampleDocument={false}
           />
         )}
 
@@ -650,7 +649,6 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
             }}
             refreshEndorsementChain={refreshEndorsementChain}
             isTransferableDocument={isTransferable}
-            isSampleDocument={false}
             isExpired={isExpired}
           />
         )}
@@ -671,7 +669,6 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
             }}
             refreshEndorsementChain={refreshEndorsementChain}
             isTransferableDocument={true}
-            isSampleDocument={false}
             isExpired={isExpired}
           />
         )}

@@ -24,10 +24,8 @@ import {
 interface ActionSelectionFormProps {
   beneficiary?: string
   holder?: string
-  nominee?: string
 
   onSetFormAction: (nextFormAction: AssetManagementActions) => void
-  tokenRegistryAddress: string
   account?: string
   isReturnedToIssuer: boolean
   setShowEndorsementChain: (payload: boolean) => void

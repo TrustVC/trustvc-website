@@ -81,7 +81,7 @@ const ConnectToBlockchainHeader = ({
       walletIcon: (
         <img src="/images/wallet.png" alt="Metamask" className="w-6 h-6" />
       ),
-      isSelected: !!(selectedWalletType === SIGNER_TYPE.METAMASK),
+      isSelected: selectedWalletType === SIGNER_TYPE.METAMASK,
       isConnected: !!(providerType === SIGNER_TYPE.METAMASK && account),
       onClick: () => setSelectedWalletType(SIGNER_TYPE.METAMASK),
     },
@@ -91,7 +91,7 @@ const ConnectToBlockchainHeader = ({
       walletIcon: (
         <img src={magicIconSrc} alt="MagicLink" className="w-6 h-6" />
       ),
-      isSelected: !!(selectedWalletType === SIGNER_TYPE.MAGIC),
+      isSelected: selectedWalletType === SIGNER_TYPE.MAGIC,
       isConnected: !!(providerType === SIGNER_TYPE.MAGIC && account),
       onClick: () => setSelectedWalletType(SIGNER_TYPE.MAGIC),
     },

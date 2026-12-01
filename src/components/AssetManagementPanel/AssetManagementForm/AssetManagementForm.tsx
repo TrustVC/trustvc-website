@@ -97,8 +97,6 @@ interface AssetManagementFormProps
   isReturnedToIssuer: boolean
   isTokenBurnt: boolean
   isExpired?: boolean
-  documentOwner?: string
-  tokenRegistryAddress: string
   account?: string
   formAction: AssetManagementActions
   onSetFormAction: (nextFormAction: AssetManagementActions) => void
@@ -229,7 +227,6 @@ export const AssetManagementForm: FunctionComponent<
 
   account,
   formAction,
-  tokenRegistryAddress,
   onSetFormAction,
   isRestorer,
   isAcceptor,
@@ -358,10 +355,8 @@ export const AssetManagementForm: FunctionComponent<
       {formAction === AssetManagementActions.None && (
         <ActionSelectionForm
           onSetFormAction={onSetFormAction}
-          tokenRegistryAddress={tokenRegistryAddress}
           beneficiary={beneficiary}
           holder={holder}
-          nominee={nominee}
           account={account}
           canReturnToIssuer={canReturnToIssuer}
           canHandleRestore={canHandleRestore}
