@@ -76,6 +76,92 @@ const PRESENTATION_CHECKS = [
   },
 ]
 
+type GaslessStatus = 'idle' | 'checking' | 'success' | 'error'
+
+// Shown only for an EIP-7702 delegated wallet: the success notice, or the paymaster prompt.
+const renderGaslessBanner = ({
+  gaslessStatus,
+  gaslessError,
+  paymasterAddress,
+  onPaymasterChange,
+}: {
+  gaslessStatus: GaslessStatus
+  gaslessError: string
+  paymasterAddress: string
+  onPaymasterChange: (value: string) => void
+}) => {
+  if (gaslessStatus === 'success') {
+    return (
+      <div className="check-gasless-content-success">
+        <div className="check-gasless-content-success-frame">
+          <CheckCircle />
+          <span className="check-gasless-content-success-text">
+            This wallet has Pay-on-Behalf enabled. Transaction fees are covered
+            for you, so you&apos;ll see a Signature Request instead of a
+            Transaction Request when confirming.
+          </span>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="check-gasless-card">
+      <div className="check-gasless-frame">
+        <div className="check-gasless-content">
+          <InfoMsgIcon />
+          <div className="check-gasless-text">
+            <span className="gasless-text">
+              We have detected that you have the pay-on-behalf feature. To
+              enable it, please enter your paymaster address:
+            </span>
+            <div className="gasless-address-input">
+              <input
+                id="gasless-paymaster-address"
+                className="gasless-address-input-field"
+                type="text"
+                aria-label="Paymaster address"
+                aria-invalid={gaslessStatus === 'error'}
+                aria-describedby={
+                  gaslessStatus === 'error'
+                    ? 'gasless-paymaster-error'
+                    : undefined
+                }
+                placeholder="Enter your paymaster address"
+                value={paymasterAddress}
+                onChange={e => onPaymasterChange(e.target.value)}
+                disabled={gaslessStatus === 'checking'}
+              />
+              {gaslessStatus === 'error' && (
+                <div
+                  id="gasless-paymaster-error"
+                  className="gasless-error-frame"
+                  role="alert"
+                >
+                  <div className="gasless-guidance-frame">
+                    <InfoIcon fontSize={13.5} fill="#B83152" />
+                    <span className="gasless-error-text">{gaslessError}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Wallet icon for the connected-wallet badge, or null when no wallet is connected.
+const getConnectedWalletIcon = (
+  providerType: SIGNER_TYPE,
+  account: string | undefined
+): string | null => {
+  if (!account) return null
+  if (providerType === SIGNER_TYPE.MAGIC) return getMagicLinkIconSrc()
+  if (providerType === SIGNER_TYPE.METAMASK) return '/images/wallet.png'
+  return null
+}
+
 const VerifyResult: React.FC<VerifyResultProps> = ({
   fileName,
   networkName,
@@ -322,6 +408,23 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
     })
     setIsTooltipVisible(true)
   }
+
+  const handlePaymasterChange = (val: string) => {
+    setPaymasterAddress(val)
+    const trimmed = val.trim()
+    if (isAddress(trimmed, { strict: false })) {
+      checkGasless(trimmed)
+    } else if (trimmed.length > 0) {
+      setGaslessStatus('error')
+      setGaslessError('Invalid Paymaster Address')
+    } else {
+      setGaslessStatus('idle')
+      setGaslessError('')
+    }
+  }
+
+  const connectedWalletIcon = getConnectedWalletIcon(providerType, account)
+
   return (
     <div className="vr-container" data-testid="verify-result">
       {/* ── Network info card ── */}
@@ -387,18 +490,12 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
           <div className="vr-network-frame">
             <div className="vr-empty-placeholder" />
             <div className="vr-network-padded-frame ">
-              {(providerType === SIGNER_TYPE.METAMASK ||
-                providerType === SIGNER_TYPE.MAGIC) &&
-                account && (
-                  <Connected
-                    imgSrc={
-                      providerType === SIGNER_TYPE.MAGIC
-                        ? getMagicLinkIconSrc()
-                        : '/images/wallet.png'
-                    }
-                    openConnectToBlockchainModel={true}
-                  />
-                )}
+              {connectedWalletIcon && (
+                <Connected
+                  imgSrc={connectedWalletIcon}
+                  openConnectToBlockchainModel={true}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -411,77 +508,13 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
           className="vr-card-header"
           style={!isDelegated ? { justifyContent: 'flex-end' } : undefined}
         >
-          {isDelegated && gaslessStatus === 'success' ? (
-            <div className="check-gasless-content-success">
-              <div className="check-gasless-content-success-frame">
-                <CheckCircle />
-                <span className="check-gasless-content-success-text">
-                  This wallet has Pay-on-Behalf enabled. Transaction fees are
-                  covered for you, so you&apos;ll see a Signature Request
-                  instead of a Transaction Request when confirming.
-                </span>
-              </div>
-            </div>
-          ) : isDelegated ? (
-            <div className="check-gasless-card">
-              <div className="check-gasless-frame">
-                <div className="check-gasless-content">
-                  <InfoMsgIcon />
-                  <div className="check-gasless-text">
-                    <span className="gasless-text">
-                      We have detected that you have the pay-on-behalf feature.
-                      To enable it, please enter your paymaster address:
-                    </span>
-                    <div className="gasless-address-input">
-                      <input
-                        id="gasless-paymaster-address"
-                        className="gasless-address-input-field"
-                        type="text"
-                        aria-label="Paymaster address"
-                        aria-invalid={gaslessStatus === 'error'}
-                        aria-describedby={
-                          gaslessStatus === 'error'
-                            ? 'gasless-paymaster-error'
-                            : undefined
-                        }
-                        placeholder="Enter your paymaster address"
-                        value={paymasterAddress}
-                        onChange={e => {
-                          const val = e.target.value
-                          setPaymasterAddress(val)
-                          const trimmed = val.trim()
-                          if (isAddress(trimmed, { strict: false })) {
-                            checkGasless(trimmed)
-                          } else if (trimmed.length > 0) {
-                            setGaslessStatus('error')
-                            setGaslessError('Invalid Paymaster Address')
-                          } else {
-                            setGaslessStatus('idle')
-                            setGaslessError('')
-                          }
-                        }}
-                        disabled={gaslessStatus === 'checking'}
-                      />
-                      {gaslessStatus === 'error' && (
-                        <div
-                          id="gasless-paymaster-error"
-                          className="gasless-error-frame"
-                          role="alert"
-                        >
-                          <div className="gasless-guidance-frame">
-                            <InfoIcon fontSize={13.5} fill="#B83152" />
-                            <span className="gasless-error-text">
-                              {gaslessError}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : null}
+          {isDelegated &&
+            renderGaslessBanner({
+              gaslessStatus,
+              gaslessError,
+              paymasterAddress,
+              onPaymasterChange: handlePaymasterChange,
+            })}
           <button
             type="button"
             className="vr-upload-btn"
