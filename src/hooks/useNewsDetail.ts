@@ -92,7 +92,7 @@ export const useNewsDetail = (slug?: string): NewsDetailHookResult => {
       }
     }
 
-    load()
+    void load()
 
     return () => {
       isActive = false

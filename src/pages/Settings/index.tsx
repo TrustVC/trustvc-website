@@ -273,7 +273,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
   }
 
   const handleCopy = (address: string) => {
-    navigator.clipboard.writeText(address)
+    void navigator.clipboard.writeText(address)
     setCopiedAddress(address)
     setTimeout(() => setCopiedAddress(null), 2000)
   }

@@ -1036,13 +1036,13 @@ export const useVerify = (): UseVerifyReturn => {
     e.stopPropagation()
     setDragActive(false)
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      processFile(e.dataTransfer.files[0], 'drop')
+      void processFile(e.dataTransfer.files[0], 'drop')
     }
   }
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      processFile(e.target.files[0], 'file_picker')
+      void processFile(e.target.files[0], 'file_picker')
       e.target.value = ''
     }
   }
