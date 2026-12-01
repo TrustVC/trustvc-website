@@ -126,6 +126,7 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
           </span>
         </div>
         <svg
+          aria-hidden="true"
           width="8"
           height="32"
           viewBox="0 0 8 32"
@@ -142,6 +143,7 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
           <div className="min-w-[32px] min-h-[32px] p-0.5 overflow-hidden rounded-md flex justify-center items-center">
             <div className="p-1 flex justify-center items-center">
               <svg
+                aria-hidden="true"
                 width="16"
                 height="16"
                 viewBox="0 0 16 16"

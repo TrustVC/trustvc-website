@@ -251,6 +251,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
                             ) : (
                               <button
                                 type="button"
+                                aria-label="Copy address"
                                 onClick={e => {
                                   e.stopPropagation()
                                   handleCopy(entry.address)
@@ -270,6 +271,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
                               >
                                 <div className="h-6 p-1 overflow-hidden flex flex-col items-center">
                                   <svg
+                                    aria-hidden="true"
                                     width="16"
                                     height="16"
                                     viewBox="0 0 16 16"
