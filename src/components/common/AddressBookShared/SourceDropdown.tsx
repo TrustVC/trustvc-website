@@ -41,10 +41,9 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
       const selectedIndex = ['local', ...resolvers.map(r => r.name)].indexOf(
         selectedSource
       )
-      setFocusedIndex(selectedIndex >= 0 ? selectedIndex : 0)
+      setFocusedIndex(Math.max(selectedIndex, 0))
       setTimeout(
-        () =>
-          optionRefs.current[selectedIndex >= 0 ? selectedIndex : 0]?.focus(),
+        () => optionRefs.current[Math.max(selectedIndex, 0)]?.focus(),
         0
       )
     } else {

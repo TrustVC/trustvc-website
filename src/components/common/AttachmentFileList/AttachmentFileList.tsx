@@ -14,7 +14,7 @@ export function AttachmentFileList({
   onRemove,
   onClearAll,
   isDarkMode,
-}: AttachmentFileListProps) {
+}: Readonly<AttachmentFileListProps>) {
   if (attachments.length === 0) return null
 
   return (

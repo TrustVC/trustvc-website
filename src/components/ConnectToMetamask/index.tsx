@@ -18,8 +18,6 @@ import { Button, ButtonSize } from '../common/Button'
 
 export interface ConnectToMetamaskModelProps {
   showOnNewConnectWarningMessage: boolean
-  nextStep?: React.ReactNode
-  showNetworkSection?: boolean
   handleContinue?: () => void
 }
 

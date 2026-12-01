@@ -136,14 +136,12 @@ export const Dropdown: FunctionComponent<DropdownProps> = ({
         }}
         className="dropdown-btn solid"
       >
-        <>
-          <h5 className="text-center justify-center !text-white">
-            {dropdownButtonText}
-          </h5>
-          <span>
-            <ChevronDown className="text-white" />
-          </span>
-        </>
+        <h5 className="text-center justify-center !text-white">
+          {dropdownButtonText}
+        </h5>
+        <span>
+          <ChevronDown className="text-white" />
+        </span>
       </button>
       {isOpen && <>{renderDropdownContent()}</>}
     </div>

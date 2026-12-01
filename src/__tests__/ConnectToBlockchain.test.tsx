@@ -223,17 +223,7 @@ describe('ConnectToBlockchainModel', () => {
   })
 
   describe('Props Handling', () => {
-    it('passes showNetworkSection prop to ConnectToMetamask component', () => {
-      render(
-        <ConnectToBlockchainModel onClose={mockOnClose} showNetworkSection />
-      )
-
-      expect(
-        screen.getByTestId('connect-metamask-component')
-      ).toBeInTheDocument()
-    })
-
-    it('passes nextStep prop to ConnectToMetamask component', () => {
+    it('renders with a nextStep prop', () => {
       const nextStep = <div>Next Step Content</div>
 
       render(
