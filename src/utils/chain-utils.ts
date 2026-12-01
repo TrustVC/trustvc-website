@@ -15,7 +15,7 @@ import { CHAIN_ID, chainInfo, encrypt } from '@trustvc/trustvc'
 /** Normalize ethers/MetaMask chain ids (number | hex | string) to SDK CHAIN_ID strings. */
 export const toChainId = (chainId: CHAIN_ID | number | string): CHAIN_ID => {
   if (typeof chainId === 'string' && chainId.startsWith('0x')) {
-    return String(parseInt(chainId, 16)) as CHAIN_ID
+    return String(Number.parseInt(chainId, 16)) as CHAIN_ID
   }
   return String(chainId) as CHAIN_ID
 }

@@ -196,7 +196,7 @@ export const ActionSelectionForm: FunctionComponent<
     )
   }
 
-  const handleConnectWallet = async () => {
+  const handleConnectWallet = () => {
     showOverlay(<ConnectToBlockchainModel onClose={closeOverlay} />)
   }
 

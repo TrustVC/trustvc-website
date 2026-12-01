@@ -22,7 +22,7 @@ function oldBrowser() {
 }
 
 function assertOffset(offset, length, kBufferMaxLength) {
-  if (typeof offset !== 'number' || offset !== offset) {
+  if (typeof offset !== 'number' || Number.isNaN(offset)) {
     throw new TypeError('offset must be a number')
   }
   if (offset > kMaxUint32 || offset < 0) {
@@ -34,7 +34,7 @@ function assertOffset(offset, length, kBufferMaxLength) {
 }
 
 function assertSize(size, offset, length, kBufferMaxLength) {
-  if (typeof size !== 'number' || size !== size) {
+  if (typeof size !== 'number' || Number.isNaN(size)) {
     throw new TypeError('size must be a number')
   }
   if (size > kMaxUint32 || size < 0) {

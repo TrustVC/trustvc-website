@@ -126,7 +126,11 @@ const SelectField = ({
         <button
           type="button"
           id={id}
+          // A select-only combobox: it opens a listbox of options. As a combobox it
+          // can carry aria-invalid, which a plain button role does not support.
+          role="combobox"
           aria-haspopup="listbox"
+          aria-controls={`${id}-listbox`}
           aria-expanded={isOpen}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
@@ -154,7 +158,12 @@ const SelectField = ({
         </button>
 
         {isOpen && (
-          <div className={menuClassName} role="listbox" aria-labelledby={id}>
+          <div
+            id={`${id}-listbox`}
+            className={menuClassName}
+            role="listbox"
+            aria-labelledby={id}
+          >
             {optionItems.map((option, index) => (
               <button
                 key={option.value}
