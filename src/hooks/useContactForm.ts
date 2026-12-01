@@ -106,7 +106,7 @@ export const useContactForm = (options: UseContactFormOptions) => {
 
   const allUploaded = useMemo(
     () =>
-      attachments.length === 0 ||
+      // every() is true for an empty list, so no attachments counts as all uploaded.
       attachments.every(a => a.status === 'uploaded'),
     [attachments]
   )

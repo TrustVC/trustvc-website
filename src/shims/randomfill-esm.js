@@ -61,7 +61,7 @@ function nextTick(fn) {
 function randomFillSyncImpl(buf, offset, size) {
   const Buffer = getBufferCtor()
   const kBufferMaxLength = Buffer.kMaxLength
-  if (typeof offset === 'undefined') {
+  if (offset === undefined) {
     offset = 0
   }
   if (!Buffer.isBuffer(buf) && !(buf instanceof g.Uint8Array)) {
@@ -102,7 +102,7 @@ function randomFillImpl(buf, offset, size, cb) {
   nextTick(() => cb(null, buf))
 }
 
-const useCrypto = Boolean(cryptoApi && cryptoApi.getRandomValues)
+const useCrypto = Boolean(cryptoApi?.getRandomValues)
 
 export const randomFillSync = useCrypto ? randomFillSyncImpl : oldBrowser
 export const randomFill = useCrypto ? randomFillImpl : oldBrowser

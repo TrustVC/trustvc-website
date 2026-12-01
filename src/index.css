@@ -4414,7 +4414,10 @@ p.small {
   display: flex;
   align-items: center;
   cursor: pointer;
-  transition: all 0.3s ease-in-out;
+  transition-property:
+    background-color, color, border-color, box-shadow, outline-offset;
+  transition-duration: 0.3s;
+  transition-timing-function: ease-in-out;
   user-select: none;
   /* Button reset styles */
   background: none;

@@ -37,11 +37,11 @@ const scrubUrl = (value: string): string => {
   try {
     const parsed = new URL(value)
     parsed.hash = ''
-    for (const key of [...parsed.searchParams.keys()]) {
-      if (key === 'q' || isSensitiveKey(key)) {
-        parsed.searchParams.delete(key)
-      }
-    }
+    // Snapshot the keys first: deleting while walking the live iterator skips entries.
+    const keysToDrop = Array.from(parsed.searchParams.keys()).filter(
+      key => key === 'q' || isSensitiveKey(key)
+    )
+    for (const key of keysToDrop) parsed.searchParams.delete(key)
     return parsed.toString()
   } catch {
     return value
