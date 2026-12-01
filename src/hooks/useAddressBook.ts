@@ -169,23 +169,30 @@ export const useAddressBook = () => {
   }, [])
 
   // Returns a Promise so callers can treat it like a remote resolver; the lookup
-  // itself is local and synchronous.
+  // itself is local and synchronous. Any failure (e.g. a malformed stored entry)
+  // must reject rather than throw, so callers' .catch() handlers still see it.
   const resolveAddress = useCallback(
     (address: string): Promise<{ name: string; source: string } | null> => {
-      // Get selected source from settings dropdown
-      const selectedSource =
-        localStorage.getItem('ADDRESS_BOOK_SOURCE') || 'local'
-      const sourceName = selectedSource === 'local' ? 'Local' : selectedSource
+      try {
+        // Get selected source from settings dropdown
+        const selectedSource =
+          localStorage.getItem('ADDRESS_BOOK_SOURCE') || 'local'
+        const sourceName = selectedSource === 'local' ? 'Local' : selectedSource
 
-      // Only check entries matching the selected source
-      const match = addressBook.find(
-        e =>
-          e.address.toLowerCase() === address.toLowerCase() &&
-          e.source === sourceName
-      )
-      return Promise.resolve(
-        match ? { name: match.name, source: match.source } : null
-      )
+        // Only check entries matching the selected source
+        const match = addressBook.find(
+          e =>
+            e.address.toLowerCase() === address.toLowerCase() &&
+            e.source === sourceName
+        )
+        return Promise.resolve(
+          match ? { name: match.name, source: match.source } : null
+        )
+      } catch (error) {
+        return Promise.reject(
+          error instanceof Error ? error : new Error(String(error))
+        )
+      }
     },
     [addressBook]
   )

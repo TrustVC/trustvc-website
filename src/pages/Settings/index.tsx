@@ -998,8 +998,9 @@ const Settings = ({ isDarkMode }: Readonly<SettingsProps>) => {
           </div>
         ) : (
           resolvers.map((resolver, index) => (
-            // Resolver names are unique: saving rejects a duplicate name.
-            <div key={resolver.name} className="self-stretch px-4">
+            // Index key on purpose: stored names are not guaranteed unique (the
+            // duplicate check trims only the new name), so name keys can collide.
+            <div key={index} className="self-stretch px-4">
               <div className="self-stretch min-w-[240px] py-2 flex flex-col">
                 <div className="self-stretch flex flex-wrap items-start">
                   {/* Resolver Info */}

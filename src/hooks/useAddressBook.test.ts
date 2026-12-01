@@ -226,6 +226,23 @@ describe('useAddressBook', () => {
 
       expect(resolved).toBeNull()
     })
+
+    it('rejects (rather than throwing) on a malformed stored entry', async () => {
+      localStorage.setItem(
+        'ADDRESS_BOOK',
+        JSON.stringify([{ name: 'Bad', address: 42, source: 'Local' }])
+      )
+      localStorage.setItem('ADDRESS_BOOK_SOURCE', 'local')
+
+      const { result } = renderHook(() => useAddressBook())
+
+      // Callers chain .catch(), so a synchronous throw would escape it.
+      let pending: Promise<unknown> | undefined
+      expect(() => {
+        pending = result.current.resolveAddress('0x1234')
+      }).not.toThrow()
+      await expect(pending).rejects.toThrow(TypeError)
+    })
   })
 
   describe('importFromCsv', () => {
