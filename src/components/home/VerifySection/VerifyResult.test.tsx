@@ -329,34 +329,6 @@ describe('VerifyResult', () => {
       expect(screen.getByText('View NFT Registry')).toBeInTheDocument()
       expect(screen.getByText('View Endorsement Chain')).toBeInTheDocument()
     })
-
-    it('accepts owner and holder props without rendering them in the main view', () => {
-      // Owner and holder props are accepted but not displayed in the main VerifyResult card
-      // They are used by AssetManagementApplication component
-      render(
-        <VerifyResult
-          {...defaultProps}
-          isTransferable={true}
-          owner={{ name: 'Acme Corp', address: '0x1234abcd' }}
-        />
-      )
-      // Owner/holder info is not displayed in the main card
-      expect(screen.getByText('Issued by:')).toBeInTheDocument()
-    })
-
-    it('accepts holder prop without rendering it in the main view', () => {
-      // The holder prop is accepted but not displayed in the main VerifyResult card
-      // It's used by AssetManagementApplication component
-      render(
-        <VerifyResult
-          {...defaultProps}
-          isTransferable={true}
-          holder={{ name: 'Bob Ltd', address: '0x5678ef' }}
-        />
-      )
-      // Holder info is not displayed in the main card, so we just verify the component renders
-      expect(screen.getByText('Issued by:')).toBeInTheDocument()
-    })
   })
 
   // ── Connect Wallet footer ──────────────────────────────────────────────────

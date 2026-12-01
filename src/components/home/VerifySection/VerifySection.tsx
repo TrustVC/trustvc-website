@@ -8,8 +8,6 @@ import EndorsementChain from '../EndorsementChain'
 import { useEndorsementChain } from '../EndorsementChain/useEndorsementChain'
 import Spinner from '../../icons/Spinner'
 import { getAttachments, isValidAttachmentData } from '../../../utils/helper'
-import { useOverlayContext } from '../../common/contexts/OverlayContext'
-import ConnectToBlockchainModel from '../../ConnectToBlockchain'
 import { UploadIcon } from 'lucide-react'
 import { ButtonSize, LabelButton } from '../../../components/common/Button'
 
@@ -57,10 +55,6 @@ const VerifySection: React.FC<VerifySectionProps> = ({ isDarkMode }) => {
     handleNetworkCancel,
     loadDocument,
   } = useVerify()
-  const { showOverlay, closeOverlay } = useOverlayContext()
-  const handleConnectWallet = () => {
-    showOverlay(<ConnectToBlockchainModel onClose={closeOverlay} />)
-  }
   // Fetch endorsement chain when file is a valid classic ETR or BoE
   const isOnChainTitle =
     verifyStatus === 'valid' && (isTransferable || isObligation)
@@ -192,7 +186,6 @@ const VerifySection: React.FC<VerifySectionProps> = ({ isDarkMode }) => {
                   onReset={handleReset}
                   onViewEndorsementChain={handleShowEndorsementChain}
                   refreshEndorsementChain={refreshEndorsementChain}
-                  onConnectWallet={handleConnectWallet}
                 />
               )}
 
@@ -205,7 +198,6 @@ const VerifySection: React.FC<VerifySectionProps> = ({ isDarkMode }) => {
               )}
               {verifyStatus === 'network-select' && (
                 <NetworkModal
-                  isDarkMode={isDarkMode}
                   fileName={fileName}
                   onConfirm={handleNetworkConfirm}
                   onCancel={handleNetworkCancel}

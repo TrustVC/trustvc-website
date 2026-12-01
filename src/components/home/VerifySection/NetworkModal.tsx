@@ -78,7 +78,6 @@ const NETWORK_OPTIONS: NetworkOption[] = [
 ]
 
 interface NetworkModalProps {
-  isDarkMode: boolean
   fileName: string
   onConfirm: (_chainId: string) => void
   onCancel: () => void

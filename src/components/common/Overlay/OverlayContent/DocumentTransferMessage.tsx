@@ -71,8 +71,6 @@ interface DocumentTransferMessageProps {
   title: string
   isSuccess: boolean
   children: React.ReactNode
-  isConfirmationMessage?: boolean
-  onConfirmationAction?: () => void
   setShowEndorsementChain: (payload: boolean) => void
   errorMessage?: string
 }
@@ -135,13 +133,25 @@ interface AddressMessageProps {
   address?: string
 }
 
-interface MessageProps {
+// Each message takes only the props it renders.
+interface ErrorMessageProps {
   error?: string
-  beneficiaryTitle?: string
-  beneficiaryAddress?: string
-  holderTitle?: string
-  holderAddress?: string
+}
+
+interface SuccessMessageProps {
   isSuccess?: boolean
+}
+
+interface PartiesMessageProps {
+  beneficiaryAddress?: string
+  holderAddress?: string
+}
+
+type ReturnMessageProps = SuccessMessageProps & PartiesMessageProps
+
+interface TransferMessageProps extends PartiesMessageProps {
+  beneficiaryTitle?: string
+  holderTitle?: string
 }
 
 export const MessageNoMetamask: FunctionComponent = () => {
@@ -173,7 +183,7 @@ export const MessageNoUserAuthorization: FunctionComponent = () => {
   )
 }
 
-export const MessageTransactionError: FunctionComponent<MessageProps> = ({
+export const MessageTransactionError: FunctionComponent<ErrorMessageProps> = ({
   error,
 }) => {
   return (
@@ -187,7 +197,7 @@ export const MessageTransactionError: FunctionComponent<MessageProps> = ({
   )
 }
 
-export const MessageReturnToIssuer: FunctionComponent<MessageProps> = ({
+export const MessageReturnToIssuer: FunctionComponent<ReturnMessageProps> = ({
   isSuccess,
   beneficiaryAddress,
   holderAddress,
@@ -204,9 +214,9 @@ export const MessageReturnToIssuer: FunctionComponent<MessageProps> = ({
   )
 }
 
-export const MessageAcceptReturnToIssuer: FunctionComponent<MessageProps> = ({
-  isSuccess,
-}) => {
+export const MessageAcceptReturnToIssuer: FunctionComponent<
+  SuccessMessageProps
+> = ({ isSuccess }) => {
   return isSuccess ? (
     <p className="mt-3">
       This ETR has been taken out of circulation by the Issuer.
@@ -218,11 +228,9 @@ export const MessageAcceptReturnToIssuer: FunctionComponent<MessageProps> = ({
   )
 }
 
-export const MessageRejectReturnToIssuer: FunctionComponent<MessageProps> = ({
-  isSuccess,
-  beneficiaryAddress,
-  holderAddress,
-}) => {
+export const MessageRejectReturnToIssuer: FunctionComponent<
+  ReturnMessageProps
+> = ({ isSuccess, beneficiaryAddress, holderAddress }) => {
   return isSuccess ? (
     <MessageTransfer
       beneficiaryTitle="Restore document to Owner:"
@@ -237,9 +245,9 @@ export const MessageRejectReturnToIssuer: FunctionComponent<MessageProps> = ({
   )
 }
 
-export const MessageAcceptObligation: FunctionComponent<MessageProps> = ({
-  isSuccess,
-}) => {
+export const MessageAcceptObligation: FunctionComponent<
+  SuccessMessageProps
+> = ({ isSuccess }) => {
   return isSuccess ? (
     <p className="mt-3">This bill of exchange has been accepted.</p>
   ) : (
@@ -247,9 +255,9 @@ export const MessageAcceptObligation: FunctionComponent<MessageProps> = ({
   )
 }
 
-export const MessageRejectObligation: FunctionComponent<MessageProps> = ({
-  isSuccess,
-}) => {
+export const MessageRejectObligation: FunctionComponent<
+  SuccessMessageProps
+> = ({ isSuccess }) => {
   return isSuccess ? (
     <p className="mt-3">This bill of exchange has been rejected.</p>
   ) : (
@@ -257,9 +265,9 @@ export const MessageRejectObligation: FunctionComponent<MessageProps> = ({
   )
 }
 
-export const MessageDischargeObligation: FunctionComponent<MessageProps> = ({
-  isSuccess,
-}) => {
+export const MessageDischargeObligation: FunctionComponent<
+  SuccessMessageProps
+> = ({ isSuccess }) => {
   return isSuccess ? (
     <p className="mt-3">This bill of exchange has been discharged.</p>
   ) : (
@@ -279,9 +287,9 @@ export const MessageTransferHolder: FunctionComponent<AddressMessageProps> = ({
   return <MessageTransfer holderAddress={address} />
 }
 
-export const MessageNominateBeneficiary: FunctionComponent<MessageProps> = ({
-  isSuccess,
-}) => {
+export const MessageNominateBeneficiary: FunctionComponent<
+  SuccessMessageProps
+> = ({ isSuccess }) => {
   return isSuccess ? (
     <p className="mt-3">
       Document has been nominated successfully. Please notify holder to endorse
@@ -292,7 +300,7 @@ export const MessageNominateBeneficiary: FunctionComponent<MessageProps> = ({
   )
 }
 
-export const MessageEndorseTransfer: FunctionComponent<MessageProps> = ({
+export const MessageEndorseTransfer: FunctionComponent<PartiesMessageProps> = ({
   beneficiaryAddress,
   holderAddress,
 }) => {
@@ -304,7 +312,7 @@ export const MessageEndorseTransfer: FunctionComponent<MessageProps> = ({
   )
 }
 
-export const MessageTransfer: FunctionComponent<MessageProps> = ({
+export const MessageTransfer: FunctionComponent<TransferMessageProps> = ({
   beneficiaryTitle = 'Current Owner',
   beneficiaryAddress,
   holderTitle = 'Current Holder',
@@ -337,8 +345,6 @@ interface ShowDocumentTransferMessageOptionProps {
   beneficiaryAddress?: string
   holderTitle?: string
   holderAddress?: string
-  onConfirmationAction?: () => void
-  isConfirmationMessage?: boolean
 }
 
 export const showDocumentTransferMessage = (
@@ -351,8 +357,6 @@ export const showDocumentTransferMessage = (
     <DocumentTransferMessage
       title={title}
       isSuccess={option.isSuccess}
-      onConfirmationAction={option.onConfirmationAction}
-      isConfirmationMessage={option.isConfirmationMessage}
       setShowEndorsementChain={setShowEndorsementChain}
       errorMessage={errorMessage}
     >

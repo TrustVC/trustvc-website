@@ -42,8 +42,6 @@ interface VerifyResultProps {
   isExpired?: boolean
   tokenRegistryAddress?: string
   tags?: string[]
-  owner?: { name?: string; address?: string }
-  holder?: { name?: string; address?: string }
   rawDocument?: unknown
   invalidAttachments?: DocumentAttachment[]
   getGroupStatus: (_type: string) => 'VALID' | 'INVALID'
@@ -51,7 +49,6 @@ interface VerifyResultProps {
   onViewNftRegistry?: () => void
   onViewEndorsementChain?: () => void
   refreshEndorsementChain?: () => void
-  onConnectWallet?: () => void
 }
 
 const VERIFICATION_CHECKS = [
