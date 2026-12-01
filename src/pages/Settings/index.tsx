@@ -69,6 +69,9 @@ const getResolverFetchError = (err: unknown): string => {
   return err instanceof Error ? err.message : 'Failed to fetch'
 }
 
+// Same in both themes.
+const INPUT_BORDER_COLOR = '#A9B2BB'
+
 // Colours that differ between dark and light mode, picked once per render.
 const DARK_THEME = {
   textPrimary: '#C8CDD3',
@@ -76,7 +79,6 @@ const DARK_THEME = {
   textMuted: '#808894',
   surface: 'rgba(30, 32, 38, 1)',
   textSecondary: '#808894',
-  inputBorder: '#A9B2BB',
   accentTint: 'rgba(125, 128, 215, 0.1)',
   divider: 'rgba(42, 44, 52, 0.33)',
   surfaceSolid: 'rgba(30, 32, 38, 1)',
@@ -92,7 +94,6 @@ const LIGHT_THEME: typeof DARK_THEME = {
   textMuted: '#5B6571',
   surface: 'white',
   textSecondary: '#3D444D',
-  inputBorder: '#A9B2BB',
   accentTint: 'rgba(91, 91, 179, 0.05)',
   divider: 'rgba(222, 228, 233, 0.33)',
   surfaceSolid: 'rgba(255, 255, 255, 1)',
@@ -498,7 +499,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                   className="min-h-[32px] p-1 rounded-lg flex items-center"
                   style={{
                     background: theme.surface,
-                    border: `1px solid ${theme.inputBorder}`,
+                    border: `1px solid ${INPUT_BORDER_COLOR}`,
                   }}
                 >
                   {/* Search Icon */}
@@ -745,7 +746,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                         }}
                         className="w-full min-h-[32px] px-3 py-1 rounded-lg bg-transparent font-avenir font-medium text-[12px] leading-[19.8px] outline-none"
                         style={{
-                          border: `1px solid ${resolverErrors.name ? '#E53E3E' : theme.inputBorder}`,
+                          border: `1px solid ${resolverErrors.name ? '#E53E3E' : INPUT_BORDER_COLOR}`,
                           color: theme.textPrimary,
                           background: theme.surface,
                         }}
@@ -782,7 +783,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                         }}
                         className="w-full min-h-[32px] px-3 py-1 rounded-lg bg-transparent font-avenir font-medium text-[12px] leading-[19.8px] outline-none"
                         style={{
-                          border: `1px solid ${resolverErrors.endpoint ? '#E53E3E' : theme.inputBorder}`,
+                          border: `1px solid ${resolverErrors.endpoint ? '#E53E3E' : INPUT_BORDER_COLOR}`,
                           color: theme.textPrimary,
                           background: theme.surface,
                         }}
@@ -821,7 +822,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                         }}
                         className="w-full min-h-[32px] px-3 py-1 rounded-lg bg-transparent font-avenir font-medium text-[12px] leading-[19.8px] outline-none"
                         style={{
-                          border: `1px solid ${resolverErrors.apiHeader ? '#E53E3E' : theme.inputBorder}`,
+                          border: `1px solid ${resolverErrors.apiHeader ? '#E53E3E' : INPUT_BORDER_COLOR}`,
                           color: theme.textPrimary,
                           background: theme.surface,
                         }}
@@ -858,7 +859,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                         }}
                         className="w-full min-h-[32px] px-3 py-1 rounded-lg bg-transparent font-avenir font-medium text-[12px] leading-[19.8px] outline-none"
                         style={{
-                          border: `1px solid ${resolverErrors.apiKey ? '#E53E3E' : theme.inputBorder}`,
+                          border: `1px solid ${resolverErrors.apiKey ? '#E53E3E' : INPUT_BORDER_COLOR}`,
                           color: theme.textPrimary,
                           background: theme.surface,
                         }}
@@ -1137,10 +1138,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                   activeTab === 'addressBook'
                     ? theme.surfaceSolid
                     : theme.surfaceRaised,
-                boxShadow:
-                  activeTab === 'addressBook'
-                    ? '0px 2px 8px rgba(104, 106, 210, 0.33)'
-                    : '0px 2px 8px rgba(104, 106, 210, 0.33)',
+                boxShadow: '0px 2px 8px rgba(104, 106, 210, 0.33)',
                 borderLeft: '1px solid rgba(169, 178, 187, 0.33)',
                 borderTop: '1px solid rgba(169, 178, 187, 0.33)',
                 borderRight: '1px solid rgba(169, 178, 187, 0.33)',
