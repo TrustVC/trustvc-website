@@ -62,6 +62,37 @@ const toObligationArgs = (opts: GaslessContractOptions) => ({
   tokenId: opts.tokenId,
 })
 
+// A delegated (EIP-7702) wallet whose paymaster whitelists both the caller and the
+// title escrow. Any failed check falls back to the paid transaction path.
+const isGaslessAuthorized = async (
+  account: string,
+  paymasterAddress: string,
+  titleEscrowAddress: string,
+  chainId: string
+): Promise<boolean> => {
+  const rpcUrl = getRpcUrl(chainId)
+  if (!rpcUrl) return false
+  try {
+    const isDelegated = await checkEIP7702Delegation(account, rpcUrl)
+    if (!isDelegated) return false
+    const { isCallerAuthorized, isTitleEscrowAuthorized } =
+      await checkPaymasterWhitelist(
+        paymasterAddress,
+        account,
+        titleEscrowAddress,
+        rpcUrl
+      )
+    return isCallerAuthorized && isTitleEscrowAuthorized
+  } catch {
+    // Eligibility check failed — fall back to the paid transaction path
+    return false
+  }
+}
+
+const getTransactionErrorMessage = (e: unknown): string =>
+  getMetaMaskErrorMessage(e) ||
+  (e instanceof Error ? e.message : 'Transaction failed')
+
 export function makeGaslessHook<P>(config: MakeGaslessHookConfig<P>) {
   return function (
     contractOptions: GaslessContractOptions,
@@ -115,7 +146,6 @@ export function makeGaslessHook<P>(config: MakeGaslessHookConfig<P>) {
             return
           }
 
-          let useGasless = false
           const resolvedPaymasterAddress =
             getPaymasterAddress(account) || PAYMASTER_ADDRESS
 
@@ -128,30 +158,14 @@ export function makeGaslessHook<P>(config: MakeGaslessHookConfig<P>) {
             !!(window as any).ethereum &&
             (config.extraEligibility?.(contractOptions) ?? true)
 
-          if (hasGaslessConfig) {
-            const rpcUrl = getRpcUrl(chainId!)
-            if (rpcUrl) {
-              try {
-                const isDelegated = await checkEIP7702Delegation(
-                  account!,
-                  rpcUrl
-                )
-                if (isDelegated) {
-                  const { isCallerAuthorized, isTitleEscrowAuthorized } =
-                    await checkPaymasterWhitelist(
-                      resolvedPaymasterAddress!,
-                      account!,
-                      contractOptions.titleEscrowAddress!,
-                      rpcUrl
-                    )
-                  useGasless = isCallerAuthorized && isTitleEscrowAuthorized
-                }
-              } catch {
-                // Eligibility check failed — fall back to the paid transaction path
-                useGasless = false
-              }
-            }
-          }
+          const useGasless =
+            hasGaslessConfig &&
+            (await isGaslessAuthorized(
+              account!,
+              resolvedPaymasterAddress!,
+              contractOptions.titleEscrowAddress!,
+              chainId!
+            ))
 
           setState('PENDING_CONFIRMATION')
 
@@ -184,10 +198,7 @@ export function makeGaslessHook<P>(config: MakeGaslessHookConfig<P>) {
 
           setState('CONFIRMED')
         } catch (e: unknown) {
-          setErrorMessage(
-            getMetaMaskErrorMessage(e) ||
-              (e instanceof Error ? e.message : 'Transaction failed')
-          )
+          setErrorMessage(getTransactionErrorMessage(e))
           setState('ERROR')
         }
       },
