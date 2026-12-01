@@ -117,17 +117,22 @@ const Overlay: React.FC<OverlayProps> = ({
     }
   }, [])
 
+  // The backdrop only catches mouse clicks outside the content (Escape closes from
+  // the keyboard), so it is presentational; the dialog semantics sit on the content.
   return (
     <div
-      ref={overlayRef}
       className={`overlay ${className || ''}`}
       onClick={handleOverlayClick}
-      role="dialog"
-      aria-modal="true"
-      aria-label={ariaLabel}
-      tabIndex={-1}
+      role="presentation"
     >
-      <div className="overlay-content flex justify-center items-center">
+      <div
+        ref={overlayRef}
+        className="overlay-content flex justify-center items-center"
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel}
+        tabIndex={-1}
+      >
         {children}
       </div>
     </div>

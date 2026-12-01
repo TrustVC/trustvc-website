@@ -30,9 +30,12 @@ describe('Overlay', () => {
         <span>Content</span>
       </Overlay>
     )
-    const overlay = container.querySelector('.overlay')
-    expect(overlay?.getAttribute('role')).toBe('dialog')
-    expect(overlay?.getAttribute('aria-modal')).toBe('true')
+    const dialog = container.querySelector('.overlay-content')
+    expect(dialog?.getAttribute('role')).toBe('dialog')
+    expect(dialog?.getAttribute('aria-modal')).toBe('true')
+    // The backdrop only catches outside clicks, so it carries no dialog role.
+    const backdrop = container.querySelector('.overlay')
+    expect(backdrop?.getAttribute('role')).toBe('presentation')
   })
 
   it('calls onClose when clicking overlay background', () => {
