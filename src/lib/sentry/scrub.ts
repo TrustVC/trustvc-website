@@ -115,24 +115,71 @@ export const scrubBreadcrumb = (breadcrumb: Breadcrumb): Breadcrumb | null => {
   return scrubbed
 }
 
+const scrubLogentry = (
+  logentry: NonNullable<Event['logentry']>
+): Event['logentry'] => {
+  const scrubbed = {
+    ...logentry,
+    ...(typeof logentry.message === 'string'
+      ? { message: scrubString(logentry.message) }
+      : {}),
+  } as Event['logentry'] & { formatted?: string }
+
+  if (typeof scrubbed.formatted === 'string') {
+    scrubbed.formatted = scrubString(scrubbed.formatted)
+  }
+  return scrubbed
+}
+
+const scrubContexts = (
+  contexts: NonNullable<Event['contexts']>
+): Event['contexts'] => {
+  const scrubbed: Record<string, unknown> = {}
+  for (const [key, ctx] of Object.entries(contexts)) {
+    scrubbed[key] =
+      ctx && typeof ctx === 'object'
+        ? scrubObject(ctx as Record<string, unknown>)
+        : ctx
+  }
+  return scrubbed as Event['contexts']
+}
+
+const scrubTagValue = (key: string, value: unknown): unknown => {
+  if (isSensitiveKey(key)) return REDACTED
+  return typeof value === 'string' ? scrubString(value) : value
+}
+
+const scrubTags = (tags: NonNullable<Event['tags']>): Event['tags'] =>
+  Object.fromEntries(
+    Object.entries(tags).map(([key, value]) => [key, scrubTagValue(key, value)])
+  ) as Event['tags']
+
+// Mutates the request in place, as scrubEvent always has.
+const scrubRequest = (request: NonNullable<Event['request']>): void => {
+  if (request.url && typeof request.url === 'string') {
+    request.url = scrubUrl(request.url)
+  }
+
+  if (request.headers && typeof request.headers === 'object') {
+    request.headers = scrubObject(
+      request.headers as Record<string, unknown>
+    ) as Record<string, string>
+  }
+
+  if (typeof request.data === 'string') {
+    if (request.data) request.data = scrubString(request.data)
+  } else if (request.data && typeof request.data === 'object') {
+    request.data = scrubObject(request.data as Record<string, unknown>)
+  }
+}
+
 export const scrubEvent = (event: Event, _hint?: EventHint): Event | null => {
   if (typeof event.message === 'string') {
     event.message = scrubString(event.message)
   }
 
   if (event.logentry) {
-    const logentry = {
-      ...event.logentry,
-      ...(typeof event.logentry.message === 'string'
-        ? { message: scrubString(event.logentry.message) }
-        : {}),
-    } as Event['logentry'] & { formatted?: string }
-
-    if (typeof logentry.formatted === 'string') {
-      logentry.formatted = scrubString(logentry.formatted)
-    }
-
-    event.logentry = logentry
+    event.logentry = scrubLogentry(event.logentry)
   }
 
   if (event.exception?.values) {
@@ -153,27 +200,11 @@ export const scrubEvent = (event: Event, _hint?: EventHint): Event | null => {
   }
 
   if (event.contexts) {
-    const contexts: Record<string, unknown> = {}
-    for (const [key, ctx] of Object.entries(event.contexts)) {
-      contexts[key] =
-        ctx && typeof ctx === 'object'
-          ? scrubObject(ctx as Record<string, unknown>)
-          : ctx
-    }
-    event.contexts = contexts as Event['contexts']
+    event.contexts = scrubContexts(event.contexts)
   }
 
   if (event.tags) {
-    event.tags = Object.fromEntries(
-      Object.entries(event.tags).map(([key, value]) => [
-        key,
-        isSensitiveKey(key)
-          ? REDACTED
-          : typeof value === 'string'
-            ? scrubString(value)
-            : value,
-      ])
-    ) as Event['tags']
+    event.tags = scrubTags(event.tags)
   }
 
   if (event.breadcrumbs) {
@@ -182,24 +213,8 @@ export const scrubEvent = (event: Event, _hint?: EventHint): Event | null => {
       .filter((crumb): crumb is Breadcrumb => crumb != null)
   }
 
-  if (event.request?.url && typeof event.request.url === 'string') {
-    event.request.url = scrubUrl(event.request.url)
-  }
-
-  if (event.request?.headers && typeof event.request.headers === 'object') {
-    event.request.headers = scrubObject(
-      event.request.headers as Record<string, unknown>
-    ) as Record<string, string>
-  }
-
-  if (event.request?.data) {
-    if (typeof event.request.data === 'string') {
-      event.request.data = scrubString(event.request.data)
-    } else if (typeof event.request.data === 'object') {
-      event.request.data = scrubObject(
-        event.request.data as Record<string, unknown>
-      )
-    }
+  if (event.request) {
+    scrubRequest(event.request)
   }
 
   return event
