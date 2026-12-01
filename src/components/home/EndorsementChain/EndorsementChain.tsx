@@ -258,26 +258,28 @@ const getHistoryChain = (
         })
         break
       case 'REJECT_TRANSFER_OWNERS':
-        historyChain.push({
-          action: ActionType.REJECT_TRANSFER_HOLDER,
-          isNewBeneficiary: showOwner,
-          isNewHolder: showHolder,
-          beneficiary,
-          holder,
-          timestamp,
-          hash,
-          remark,
-        })
-        historyChain.push({
-          action: ActionType.REJECT_TRANSFER_BENEFICIARY,
-          isNewBeneficiary: showOwner,
-          isNewHolder: showHolder,
-          beneficiary,
-          holder,
-          timestamp,
-          hash,
-          remark,
-        })
+        historyChain.push(
+          {
+            action: ActionType.REJECT_TRANSFER_HOLDER,
+            isNewBeneficiary: showOwner,
+            isNewHolder: showHolder,
+            beneficiary,
+            holder,
+            timestamp,
+            hash,
+            remark,
+          },
+          {
+            action: ActionType.REJECT_TRANSFER_BENEFICIARY,
+            isNewBeneficiary: showOwner,
+            isNewHolder: showHolder,
+            beneficiary,
+            holder,
+            timestamp,
+            hash,
+            remark,
+          }
+        )
         break
       case 'STATUS_ACCEPTED':
         historyChain.push({

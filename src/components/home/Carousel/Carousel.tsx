@@ -35,7 +35,6 @@ interface CarouselSlideProps {
 }
 
 interface CarouselControlBarProps {
-  isDarkMode: boolean
   swiperRef: MutableRefObject<SwiperInstance | null>
 }
 interface CarouselProps {
@@ -206,7 +205,7 @@ const Carousel = ({ isDarkMode }: Readonly<CarouselProps>) => {
           ))}
         </Swiper>
       </div>
-      <CarouselControlBar isDarkMode={isDarkMode} swiperRef={swiperRef} />
+      <CarouselControlBar swiperRef={swiperRef} />
     </div>
   )
 }

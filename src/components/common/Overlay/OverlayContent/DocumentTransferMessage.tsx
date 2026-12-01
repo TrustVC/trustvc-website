@@ -175,11 +175,9 @@ export const MessageNoManageAccess: FunctionComponent = () => {
 
 export const MessageNoUserAuthorization: FunctionComponent = () => {
   return (
-    <>
-      <p className="mt-3">
-        Oops! It seems like you did not authorize to use Metamask extension.
-      </p>
-    </>
+    <p className="mt-3">
+      Oops! It seems like you did not authorize to use Metamask extension.
+    </p>
   )
 }
 

@@ -226,7 +226,7 @@ export const ProviderContextProvider: FunctionComponent<
     throwError: boolean = true
   ): providers.Web3Provider | undefined => {
     const { ethereum, web3 } = window
-    const injectedWeb3 = ethereum || (web3 && web3.currentProvider)
+    const injectedWeb3 = ethereum || web3?.currentProvider
     if (!injectedWeb3) {
       if (!throwError) return
       throw new Error(
@@ -246,11 +246,11 @@ export const ProviderContextProvider: FunctionComponent<
       if (_providerType === SIGNER_TYPE.METAMASK) {
         const { ethereum, web3 } = window
         const metamaskExtensionNotFound =
-          typeof ethereum === 'undefined' && typeof web3 === 'undefined'
+          ethereum === undefined && web3 === undefined
         if (metamaskExtensionNotFound || !ethereum?.request) {
           console.warn('MetaMask extension not found')
         } else {
-          const injectedWeb3 = ethereum || (web3 && web3.currentProvider)
+          const injectedWeb3 = ethereum || web3?.currentProvider
 
           newProvider = new ethers.providers.Web3Provider(injectedWeb3, 'any')
           const network = await newProvider.getNetwork()

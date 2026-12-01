@@ -9,6 +9,7 @@ import { CheckCircle, CrossCircle, InfoMsgIcon } from '../../common/Icons'
 import {
   DocumentAttachment,
   isVerifiablePresentation,
+  getRpcUrl,
 } from '../../../utils/helper'
 import { getMagicLinkIconSrc } from '../../../utils/magicWallet'
 import Connected from '../../ConnectToBlockchain/Connected'
@@ -25,7 +26,6 @@ import {
   setPaymasterAddress as savePaymasterAddress,
   removePaymasterAddress as clearPaymasterAddress,
 } from '../../../gasless/paymasterStorage'
-import { getRpcUrl } from '../../../utils/helper'
 import { isAddress, createPublicClient, http } from 'viem'
 import InfoIcon from '../../../../src/components/icons/info'
 import { toChainId } from '../../../utils/chain-utils'
