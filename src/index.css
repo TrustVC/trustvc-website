@@ -561,7 +561,7 @@ body.dark-mode {
 }
 
 h4 {
-  font-family: Urbanist;
+  font-family: Urbanist, sans-serif;
   font-weight: 700;
   font-style: normal;
   font-size: 18px;
@@ -575,7 +575,7 @@ h4 {
 }
 
 p {
-  font-family: Avenir;
+  font-family: Avenir, sans-serif;
   font-weight: 500;
   font-style: normal;
   font-size: 18px;
@@ -2160,7 +2160,7 @@ p.small {
   gap: 8px;
 }
 .check-gasless-text .gasless-text {
-  font-family: 'Avenir';
+  font-family: 'Avenir', sans-serif;
   font-style: normal;
   font-weight: 400;
   font-size: 16px;
@@ -2281,7 +2281,7 @@ p.small {
   height: auto;
 
   /* TrustVC/Medium/Paragraph S */
-  font-family: 'Avenir';
+  font-family: 'Avenir', sans-serif;
   font-style: normal;
   font-weight: 500;
   font-size: 14px;
@@ -2336,7 +2336,7 @@ p.small {
   gap: 8px;
   width: 100%;
   height: auto;
-  font-family: 'Avenir';
+  font-family: 'Avenir', sans-serif;
   font-style: normal;
   font-weight: 400;
   font-size: 16px;
@@ -2372,7 +2372,7 @@ p.small {
   max-width: 280px;
   height: auto;
 
-  font-family: 'Avenir';
+  font-family: 'Avenir', sans-serif;
   font-style: normal;
   font-weight: 500;
   font-size: 14px;
@@ -4176,7 +4176,7 @@ p.small {
 
 .dropdown-item-text-frame h5 {
   /* TrustVC/Bold/Heading 5 */
-  font-family: 'Urbanist';
+  font-family: 'Urbanist', sans-serif;
   font-style: normal;
   font-weight: 700;
   font-size: 14px;
@@ -4196,7 +4196,7 @@ p.small {
 
 .dropdown-btn h5 {
   /* TrustVC/Bold/Heading 5 */
-  font-family: 'Urbanist';
+  font-family: 'Urbanist', sans-serif;
   font-style: normal;
   font-weight: 700;
   font-size: 14px;
@@ -4681,7 +4681,7 @@ p.small {
 }
 
 .connect-metamask-button-text h3 {
-  font-family: Urbanist;
+  font-family: Urbanist, sans-serif;
   font-weight: 700;
   font-size: 18px;
   line-height: 136%;
@@ -4797,7 +4797,7 @@ p.small {
   height: 24px;
 
   /* TrustVC/Bold/Heading 4 */
-  font-family: 'Urbanist';
+  font-family: 'Urbanist', sans-serif;
   font-style: normal;
   font-weight: 700;
   font-size: 14px;
@@ -4855,7 +4855,7 @@ p.small {
   height: 24px;
 
   /* TrustVC/Medium/Paragraph */
-  font-family: 'Avenir';
+  font-family: 'Avenir', sans-serif;
   font-style: normal;
   font-weight: 500;
   font-size: 18px;
