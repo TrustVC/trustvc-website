@@ -195,7 +195,10 @@ const Carousel = ({ isDarkMode }: CarouselProps) => {
           }}
         >
           {carouselData.items.map((item, index) => (
-            <SwiperSlide aria-label={`carousel-slide-${index}`} key={index}>
+            <SwiperSlide
+              aria-label={`carousel-slide-${index}`}
+              key={item.title}
+            >
               <CarouselSlide isDarkMode={isDarkMode} {...item} />
             </SwiperSlide>
           ))}

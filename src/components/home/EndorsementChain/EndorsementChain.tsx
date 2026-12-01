@@ -218,7 +218,10 @@ const getHistoryChain = (
           remark,
         })
         break
+      // A mint should arrive as INITIAL after the SDK fix; STATUS_INITIALIZED is shown
+      // the same way, like an ETR issue.
       case 'INITIAL':
+      case 'STATUS_INITIALIZED':
         historyChain.push({
           action: ActionType.INITIAL,
           isNewBeneficiary: showOwner,
@@ -267,19 +270,6 @@ const getHistoryChain = (
         })
         historyChain.push({
           action: ActionType.REJECT_TRANSFER_BENEFICIARY,
-          isNewBeneficiary: showOwner,
-          isNewHolder: showHolder,
-          beneficiary,
-          holder,
-          timestamp,
-          hash,
-          remark,
-        })
-        break
-      case 'STATUS_INITIALIZED':
-        // Mint should come through as INITIAL after SDK fix; if not, still show like ETR issue.
-        historyChain.push({
-          action: ActionType.INITIAL,
           isNewBeneficiary: showOwner,
           isNewHolder: showHolder,
           beneficiary,

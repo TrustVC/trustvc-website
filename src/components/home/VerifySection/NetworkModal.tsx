@@ -105,8 +105,9 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
     width: 0,
   })
 
-  const handleInfoMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
+  // Shared by hover and keyboard focus: position the tooltip under the info button.
+  const showInfoTooltip = (button: HTMLButtonElement) => {
+    const rect = button.getBoundingClientRect()
     const tooltipWidth = 280
     const padding = 8
 
@@ -131,28 +132,11 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
     setIsTooltipVisible(true)
   }
 
-  const handleInfoFocus = (e: React.FocusEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    const tooltipWidth = 280
-    const padding = 8
+  const handleInfoMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) =>
+    showInfoTooltip(e.currentTarget)
 
-    let left = rect.left - tooltipWidth + rect.width
-
-    if (left < padding) {
-      left = padding
-    }
-
-    if (left + tooltipWidth > window.innerWidth - padding) {
-      left = window.innerWidth - tooltipWidth - padding
-    }
-
-    setTooltipPosition({
-      top: rect.bottom + 8,
-      left,
-      width: tooltipWidth,
-    })
-    setIsTooltipVisible(true)
-  }
+  const handleInfoFocus = (e: React.FocusEvent<HTMLButtonElement>) =>
+    showInfoTooltip(e.currentTarget)
 
   useEffect(() => {
     const prev = document.body.style.overflow

@@ -210,10 +210,10 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
           selected panel is rendered above — so the inactive tabs referenced nothing. These
           stand in for them, empty and hidden. Rendering their content instead would mount a
           DocumentRenderer, and therefore an iframe, per credential. */}
-      {credentials.map((_, index) =>
+      {credentials.map((credential, index) =>
         index === selected ? null : (
           <div
-            key={index}
+            key={credential?.id ?? index}
             id={`credential-panel-${index}`}
             role="tabpanel"
             aria-labelledby={`credential-tab-${index}`}
