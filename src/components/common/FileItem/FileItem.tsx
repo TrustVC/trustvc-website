@@ -31,7 +31,7 @@ const renderUploadProgress = (
   isDarkMode: boolean
 ) => (
   <div className="relative w-8 h-8">
-    <svg className="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
+    <svg aria-hidden="true" className="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
       <circle
         cx="18"
         cy="18"

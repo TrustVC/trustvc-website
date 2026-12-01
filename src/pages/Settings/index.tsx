@@ -392,6 +392,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
               }}
             >
               <svg
+                aria-hidden="true"
                 width="16"
                 height="16"
                 viewBox="0 0 16 16"
@@ -431,6 +432,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
               }}
             >
               <svg
+                aria-hidden="true"
                 width="16"
                 height="16"
                 viewBox="0 0 16 16"
@@ -517,6 +519,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                     <div className="min-w-[32px] min-h-[32px] p-0.5 overflow-hidden rounded-md flex justify-center items-center opacity-[0.33]">
                       <div className="p-1 flex justify-center items-center">
                         <svg
+                          aria-hidden="true"
                           width="16"
                           height="16"
                           viewBox="0 0 16 16"
@@ -531,6 +534,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                       </div>
                     </div>
                     <svg
+                      aria-hidden="true"
                       width="8"
                       height="32"
                       viewBox="0 0 8 32"
@@ -619,6 +623,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                             ) : (
                               <button
                                 type="button"
+                                aria-label="Copy address"
                                 onClick={() => handleCopy(entry.address)}
                                 className="min-w-[32px] min-h-[32px] p-0.5 relative overflow-hidden rounded-md flex justify-center items-center transition-colors duration-200"
                                 style={{
@@ -635,6 +640,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                               >
                                 <div className="h-6 p-1 overflow-hidden flex flex-col items-center">
                                   <svg
+                                    aria-hidden="true"
                                     width="16"
                                     height="16"
                                     viewBox="0 0 16 16"
@@ -704,6 +710,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                 }}
               >
                 <svg
+                  aria-hidden="true"
                   width="16"
                   height="16"
                   viewBox="0 0 16 16"
@@ -910,6 +917,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                     style={{ background: '#B83152' }}
                   >
                     <svg
+                      aria-hidden="true"
                       width="16"
                       height="16"
                       viewBox="0 0 16 16"
@@ -939,6 +947,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                     }}
                   >
                     <svg
+                      aria-hidden="true"
                       width="16"
                       height="16"
                       viewBox="0 0 16 16"
@@ -1048,6 +1057,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                   <div className="flex-1 basis-0 max-w-[200px] min-w-[120px] p-2 rounded-lg flex justify-end items-center gap-2">
                     <button
                       type="button"
+                      aria-label="Edit resolver"
                       onClick={() => {
                         setResolverForm({ ...resolver })
                         setEditingResolverIndex(index)
@@ -1064,6 +1074,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
                     >
                       <div className="h-6 p-1 overflow-hidden flex flex-col items-center">
                         <svg
+                          aria-hidden="true"
                           width="16"
                           height="16"
                           viewBox="0 0 16 16"
@@ -1156,6 +1167,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
               }}
             >
               <svg
+                aria-hidden="true"
                 width="24"
                 height="24"
                 viewBox="0 0 24 24"
@@ -1201,6 +1213,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
               }}
             >
               <svg
+                aria-hidden="true"
                 width="24"
                 height="24"
                 viewBox="0 0 24 24"

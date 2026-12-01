@@ -448,6 +448,7 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
                 <span className="vr-network-value">{networkName}</span>
                 <span className="vr-network-sep">
                   <svg
+                    aria-hidden="true"
                     width="8"
                     height="32"
                     viewBox="0 0 8 32"
@@ -481,6 +482,7 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
                 aria-label="Network info"
               >
                 <svg
+                  aria-hidden="true"
                   width="24"
                   height="24"
                   viewBox="0 0 24 24"

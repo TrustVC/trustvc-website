@@ -329,6 +329,7 @@ const getHistoryChain = (
 
 const CheckIcon = () => (
   <svg
+    aria-hidden="true"
     width="28"
     height="28"
     viewBox="0 0 28 28"

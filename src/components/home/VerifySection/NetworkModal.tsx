@@ -185,6 +185,7 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
           {/* Green check-circle icon */}
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <svg
+              aria-hidden="true"
               width="28"
               height="28"
               viewBox="0 0 28 28"
@@ -266,6 +267,7 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
                     {/* Divider + chevron */}
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <svg
+                        aria-hidden="true"
                         width="8"
                         height="32"
                         viewBox="0 0 8 32"
@@ -283,6 +285,7 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
                         style={{ padding: '4px 8px' }}
                       >
                         <svg
+                          aria-hidden="true"
                           width="16"
                           height="16"
                           viewBox="0 0 16 16"
@@ -355,6 +358,7 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
                   aria-label="Network selector info"
                 >
                   <svg
+                    aria-hidden="true"
                     width="24"
                     height="24"
                     viewBox="0 0 24 24"
