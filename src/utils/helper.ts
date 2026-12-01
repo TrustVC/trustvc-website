@@ -494,5 +494,6 @@ export const getCredentialFileName = (
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-  return `${base}-${slug || `credential-${index + 1}`}.json`
+  const name = slug || `credential-${index + 1}`
+  return `${base}-${name}.json`
 }

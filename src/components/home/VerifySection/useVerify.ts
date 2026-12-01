@@ -264,11 +264,11 @@ const W3C_TR_REASON =
 const W3C_OR_REASON = /(has not been issued under contract)/i
 
 /** The presentation verifier fragments. */
-const VP_FRAGMENTS = [
+const VP_FRAGMENTS = new Set([
   'W3CVpSignatureIntegrity',
   'W3CVpCredentialStatus',
   'W3CVpIssuerIdentity',
-]
+])
 
 /**
  * Every reason across the failing presentation fragments. More than one can fail at once —
@@ -280,7 +280,7 @@ const failingVpReasons = (frags: VerificationFragment[]): string[] =>
   frags
     .filter(
       f =>
-        VP_FRAGMENTS.includes(f.name) &&
+        VP_FRAGMENTS.has(f.name) &&
         (f.status === 'INVALID' || f.status === 'ERROR')
     )
     .map(f => (f as any)?.reason?.message ?? '')

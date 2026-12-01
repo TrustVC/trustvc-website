@@ -62,6 +62,18 @@ const formatResolverImportStatus = (
   return `Imported ${result.success} address${plural} from "${resolverName}"${skipped}`
 }
 
+const formatCsvImportStatus = (result: {
+  success: number
+  failed: number
+}): string => {
+  const plural = result.success === 1 ? '' : 'es'
+  const skipped =
+    result.failed > 0
+      ? `. ${result.failed} skipped (duplicate or invalid).`
+      : '.'
+  return `Imported ${result.success} address${plural}${skipped}`
+}
+
 const getResolverFetchError = (err: unknown): string => {
   if (err instanceof DOMException && err.name === 'AbortError') {
     return 'Request timed out'
@@ -303,9 +315,7 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
 
     try {
       const result = await importFromCsv(file)
-      setImportStatus(
-        `Imported ${result.success} address${result.success !== 1 ? 'es' : ''}${result.failed > 0 ? `. ${result.failed} skipped (duplicate or invalid).` : '.'}`
-      )
+      setImportStatus(formatCsvImportStatus(result))
       setTimeout(() => setImportStatus(null), 5000)
     } catch (err) {
       setImportStatus(
@@ -979,7 +989,8 @@ const Settings = ({ isDarkMode }: SettingsProps) => {
           </div>
         ) : (
           resolvers.map((resolver, index) => (
-            <div key={index} className="self-stretch px-4">
+            // Resolver names are unique: saving rejects a duplicate name.
+            <div key={resolver.name} className="self-stretch px-4">
               <div className="self-stretch min-w-[240px] py-2 flex flex-col">
                 <div className="self-stretch flex flex-wrap items-start">
                   {/* Resolver Info */}
