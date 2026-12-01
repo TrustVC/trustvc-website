@@ -151,6 +151,16 @@ const renderGaslessBanner = ({
   )
 }
 
+const PRIMARY_TAGS = new Set(['Transferable', 'Negotiable', 'Obligation'])
+
+const getTagClassName = (tag: string) => {
+  if (PRIMARY_TAGS.has(tag)) return 'vr-tag--primary'
+  // Lavender marks the envelope itself. The credential count stays blue because it
+  // refers to what is INSIDE, tying it to the blue version tag each credential
+  // carries on its tab below.
+  return tag.startsWith('W3C VP') ? 'vr-tag--presentation' : 'vr-tag--secondary'
+}
+
 // Wallet icon for the connected-wallet badge, or null when no wallet is connected.
 const getConnectedWalletIcon = (
   providerType: SIGNER_TYPE,
@@ -425,6 +435,21 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
 
   const connectedWalletIcon = getConnectedWalletIcon(providerType, account)
 
+  const renderDocument = () =>
+    isPresentation ? (
+      <CredentialTabs
+        presentation={rawDocument}
+        fileName={fileName}
+        invalidAttachments={invalidAttachments}
+      />
+    ) : (
+      <DocumentRenderer
+        rawDocument={rawDocument}
+        fileName={fileName}
+        invalidAttachments={invalidAttachments}
+      />
+    )
+
   return (
     <div className="vr-container" data-testid="verify-result">
       {/* ── Network info card ── */}
@@ -538,21 +563,7 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
             {tags && tags.length > 0 && (
               <div className="vr-issue-tags">
                 {tags.map(tag => (
-                  <div
-                    key={tag}
-                    className={`vr-tag ${
-                      tag === 'Transferable' ||
-                      tag === 'Negotiable' ||
-                      tag === 'Obligation'
-                        ? 'vr-tag--primary'
-                        : // Lavender marks the envelope itself. The credential count stays
-                          // blue because it refers to what is INSIDE, tying it to the blue
-                          // version tag each credential carries on its tab below.
-                          tag.startsWith('W3C VP')
-                          ? 'vr-tag--presentation'
-                          : 'vr-tag--secondary'
-                    }`}
-                  >
+                  <div key={tag} className={`vr-tag ${getTagClassName(tag)}`}>
                     <span className="vr-tag-text">{tag}</span>
                   </div>
                 ))}
@@ -690,21 +701,7 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
 
       {/* Template Renderer. A presentation is a bundle with no single document to
           render, so each embedded credential gets its own tab. */}
-      {rawDocument ? (
-        isPresentation ? (
-          <CredentialTabs
-            presentation={rawDocument}
-            fileName={fileName}
-            invalidAttachments={invalidAttachments}
-          />
-        ) : (
-          <DocumentRenderer
-            rawDocument={rawDocument}
-            fileName={fileName}
-            invalidAttachments={invalidAttachments}
-          />
-        )
-      ) : null}
+      {rawDocument ? renderDocument() : null}
 
       {/* Tooltip */}
       <NetworkTooltip isVisible={isTooltipVisible} position={tooltipPosition} />

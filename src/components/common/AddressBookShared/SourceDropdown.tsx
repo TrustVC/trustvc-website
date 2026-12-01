@@ -7,6 +7,12 @@ interface SourceDropdownProps {
   isDarkMode: boolean
 }
 
+// The selected option is tinted; the others stay transparent.
+const getOptionBackground = (isSelected: boolean, isDarkMode: boolean) => {
+  if (!isSelected) return 'transparent'
+  return isDarkMode ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)'
+}
+
 const SourceDropdown: React.FC<SourceDropdownProps> = ({
   selectedSource,
   resolvers,
@@ -179,12 +185,10 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
             className="w-full px-3 py-2 text-left font-avenir font-medium text-[14px] leading-[21.7px] transition-colors duration-150"
             style={{
               color: isDarkMode ? '#C8CDD3' : '#1E2026',
-              background:
-                selectedSource === 'local'
-                  ? isDarkMode
-                    ? 'rgba(255, 255, 255, 0.08)'
-                    : 'rgba(0, 0, 0, 0.04)'
-                  : 'transparent',
+              background: getOptionBackground(
+                selectedSource === 'local',
+                isDarkMode
+              ),
               fontWeight: selectedSource === 'local' ? '700' : '500',
             }}
             onMouseEnter={e => {
@@ -214,12 +218,10 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
               className="w-full px-3 py-2 text-left font-avenir font-medium text-[14px] leading-[21.7px] transition-colors duration-150"
               style={{
                 color: isDarkMode ? '#C8CDD3' : '#1E2026',
-                background:
-                  selectedSource === r.name
-                    ? isDarkMode
-                      ? 'rgba(255, 255, 255, 0.08)'
-                      : 'rgba(0, 0, 0, 0.04)'
-                    : 'transparent',
+                background: getOptionBackground(
+                  selectedSource === r.name,
+                  isDarkMode
+                ),
                 fontWeight: selectedSource === r.name ? '700' : '500',
               }}
               onMouseEnter={e => {

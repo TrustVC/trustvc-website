@@ -52,6 +52,21 @@ interface ActionSelectionFormProps {
   obligationStatus?: number
 }
 
+// Burnt BoE: reject/discharge get their own titles; "taken out of circulation" only for
+// return-to-issuer shred. obligationStatus is undefined for a classic ETR.
+const getBurntOrReturnedLabel = (
+  documentLabel: string,
+  isReturnedToIssuer: boolean,
+  obligationStatus: number | undefined
+): string => {
+  if (isReturnedToIssuer) return `${documentLabel} Returned to Issuer`
+  if (obligationStatus === ObligationDocumentStatus.Rejected)
+    return 'Bill rejected'
+  if (obligationStatus === ObligationDocumentStatus.Discharged)
+    return 'Bill discharged'
+  return `${documentLabel} Taken Out of Circulation`
+}
+
 export const ActionSelectionForm: FunctionComponent<
   ActionSelectionFormProps
 > = ({
@@ -162,13 +177,11 @@ export const ActionSelectionForm: FunctionComponent<
       : undefined
 
   // Burnt BoE: reject/discharge get their own titles; "taken out of circulation" only for return-to-issuer shred.
-  const burntOrReturnedLabel = isReturnedToIssuer
-    ? `${documentLabel} Returned to Issuer`
-    : isObligation && obligationStatus === ObligationDocumentStatus.Rejected
-      ? 'Bill rejected'
-      : isObligation && obligationStatus === ObligationDocumentStatus.Discharged
-        ? 'Bill discharged'
-        : `${documentLabel} Taken Out of Circulation`
+  const burntOrReturnedLabel = getBurntOrReturnedLabel(
+    documentLabel,
+    isReturnedToIssuer,
+    isObligation ? obligationStatus : undefined
+  )
 
   const { showOverlay, closeOverlay } = useOverlayContext()
   const handleNoAccess = () => {

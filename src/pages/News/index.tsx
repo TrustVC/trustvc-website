@@ -51,6 +51,44 @@ const News = ({ isDarkMode }: NewsProps) => {
   }: NewsListHookResult = useNewsList()
   const hasRenderablePosts = articles.length > 0 || Boolean(featuredArticle)
 
+  const renderBody = () => {
+    if (loading) {
+      return (
+        <Suspense fallback={<NewsListFallback isDarkMode={isDarkMode} />}>
+          <NewsLoadingState isDarkMode={isDarkMode} />
+        </Suspense>
+      )
+    }
+    if (!hasRenderablePosts) {
+      return (
+        <div
+          className={clsx(
+            'rounded-2xl p-10 text-center border',
+            isDarkMode
+              ? 'bg-[#1E2026]/70 border-[#3D444D] text-[#A9B2BB]'
+              : 'bg-white/80 border-[#DEE4E9] text-[#5B6571]'
+          )}
+        >
+          No posts published yet.
+        </div>
+      )
+    }
+    return (
+      <Suspense fallback={<NewsListFallback isDarkMode={isDarkMode} />}>
+        <NewsArticlesContent
+          isDarkMode={isDarkMode}
+          featuredArticle={featuredArticle}
+          featuredImageUrl={featuredImageUrl}
+          visibleArticles={visibleArticles}
+          isLoadingMore={isLoadingMore}
+          hasMoreArticles={hasMoreArticles}
+          loadMoreAnchorRef={loadMoreAnchorRef}
+          getReadTimeText={getReadTimeText}
+        />
+      </Suspense>
+    )
+  }
+
   return (
     <section
       className={`news-page w-full px-4 pt-[120px] pb-16 flex justify-center bg-transparent ${
@@ -60,35 +98,7 @@ const News = ({ isDarkMode }: NewsProps) => {
       <div className="w-full max-w-[1280px]">
         <NewsHeader isDarkMode={isDarkMode} />
 
-        {loading ? (
-          <Suspense fallback={<NewsListFallback isDarkMode={isDarkMode} />}>
-            <NewsLoadingState isDarkMode={isDarkMode} />
-          </Suspense>
-        ) : !hasRenderablePosts ? (
-          <div
-            className={clsx(
-              'rounded-2xl p-10 text-center border',
-              isDarkMode
-                ? 'bg-[#1E2026]/70 border-[#3D444D] text-[#A9B2BB]'
-                : 'bg-white/80 border-[#DEE4E9] text-[#5B6571]'
-            )}
-          >
-            No posts published yet.
-          </div>
-        ) : (
-          <Suspense fallback={<NewsListFallback isDarkMode={isDarkMode} />}>
-            <NewsArticlesContent
-              isDarkMode={isDarkMode}
-              featuredArticle={featuredArticle}
-              featuredImageUrl={featuredImageUrl}
-              visibleArticles={visibleArticles}
-              isLoadingMore={isLoadingMore}
-              hasMoreArticles={hasMoreArticles}
-              loadMoreAnchorRef={loadMoreAnchorRef}
-              getReadTimeText={getReadTimeText}
-            />
-          </Suspense>
-        )}
+        {renderBody()}
       </div>
     </section>
   )

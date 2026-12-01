@@ -32,6 +32,12 @@ const CREDENTIAL_CHECKS = [
  * tab therefore shows that credential's identity and checks above the rendered document,
  * while the presentation-level card above reports on the envelope.
  */
+// Spinner while a credential is still verifying, then a tick or a cross.
+const renderStatusIcon = (isLoading: boolean | undefined, isValid: boolean) => {
+  if (isLoading) return <Spinner />
+  return isValid ? <CheckCircle /> : <CrossCircle />
+}
+
 const CredentialTabs: React.FC<CredentialTabsProps> = ({
   presentation,
   fileName,
@@ -132,13 +138,7 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
                 onClick={() => select(index)}
               >
                 <span className="vr-vc-tab-status" aria-hidden="true">
-                  {result?.loading ? (
-                    <Spinner />
-                  ) : result?.isValid ? (
-                    <CheckCircle />
-                  ) : (
-                    <CrossCircle />
-                  )}
+                  {renderStatusIcon(result?.loading, !!result?.isValid)}
                 </span>
                 <span className="vr-vc-tab-label">
                   {getCredentialLabel(credential, index)}
@@ -184,13 +184,7 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
                   data-testid={`credential-check-${type.toLowerCase()}`}
                   data-status={activeResult?.loading ? 'PENDING' : status}
                 >
-                  {activeResult?.loading ? (
-                    <Spinner />
-                  ) : status === 'VALID' ? (
-                    <CheckCircle />
-                  ) : (
-                    <CrossCircle />
-                  )}
+                  {renderStatusIcon(activeResult?.loading, status === 'VALID')}
                   <span className="vr-check-label">{label}</span>
                 </div>
               )

@@ -13,6 +13,10 @@ interface SelectFieldProps {
   onBlur?: () => void
 }
 
+// Class names stay whole (not built from parts) so the CSS build can find them.
+const themed = (isDarkMode: boolean, dark: string, light: string) =>
+  isDarkMode ? dark : light
+
 const SelectField = ({
   isDarkMode,
   id,
@@ -43,12 +47,16 @@ const SelectField = ({
   const selectedTextClassName = clsx(
     'select-field-value',
     selected.value === ''
-      ? isDarkMode
-        ? 'select-field-value--placeholder-dark'
-        : 'select-field-value--placeholder-light'
-      : isDarkMode
-        ? 'select-field-value--selected-dark'
-        : 'select-field-value--selected-light'
+      ? themed(
+          isDarkMode,
+          'select-field-value--placeholder-dark',
+          'select-field-value--placeholder-light'
+        )
+      : themed(
+          isDarkMode,
+          'select-field-value--selected-dark',
+          'select-field-value--selected-light'
+        )
   )
 
   const menuClassName = clsx(
@@ -162,12 +170,16 @@ const SelectField = ({
                 className={clsx(
                   'select-field-option',
                   value === option.value
-                    ? isDarkMode
-                      ? 'select-field-option--selected-dark'
-                      : 'select-field-option--selected-light'
-                    : isDarkMode
-                      ? 'select-field-option--dark'
-                      : 'select-field-option--light'
+                    ? themed(
+                        isDarkMode,
+                        'select-field-option--selected-dark',
+                        'select-field-option--selected-light'
+                      )
+                    : themed(
+                        isDarkMode,
+                        'select-field-option--dark',
+                        'select-field-option--light'
+                      )
                 )}
               >
                 {option.label}

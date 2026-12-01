@@ -9,13 +9,17 @@ export type VerifyErrorType = (typeof TYPES)[keyof typeof TYPES]
  * Detect error type from an Error object.
  * Should be called at the catch site where the raw error is available.
  */
+const getErrorText = (err: unknown): string => {
+  if (err instanceof Error) return err.message
+  return typeof err === 'string' ? err : ''
+}
+
 export const getErrorTypeFromError = (err: unknown): VerifyErrorType => {
   if (err instanceof SyntaxError) {
     return TYPES.INVALID
   }
 
-  const message =
-    err instanceof Error ? err.message : typeof err === 'string' ? err : ''
+  const message = getErrorText(err)
 
   if (!message) return TYPES.VERIFICATION_ERROR
 

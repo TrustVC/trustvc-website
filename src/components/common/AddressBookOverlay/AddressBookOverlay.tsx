@@ -184,27 +184,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
             )}
 
             {/* Entries */}
-            {filteredAddresses.length === 0 ? (
-              !searchQuery ? (
-                <div className="self-stretch min-w-[280px] min-h-[134px] p-2 flex items-start">
-                  <div
-                    className="flex-1 self-stretch p-6 rounded-xl flex flex-col justify-center items-center"
-                    style={{
-                      background: isDarkMode
-                        ? 'rgba(42, 44, 52, 0.33)'
-                        : 'rgba(222, 228, 233, 0.33)',
-                    }}
-                  >
-                    <p
-                      className="self-stretch text-center font-avenir font-medium text-[14px] leading-[21.7px]"
-                      style={{ color: isDarkMode ? '#808894' : '#3D444D' }}
-                    >
-                      No address found. Try importing a CSV file?
-                    </p>
-                  </div>
-                </div>
-              ) : null
-            ) : (
+            {filteredAddresses.length > 0 ? (
               <div className="self-stretch px-4 max-h-[400px] overflow-y-auto">
                 {filteredAddresses.map((entry, index) => (
                   <div
@@ -317,6 +297,26 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
                   </div>
                 ))}
               </div>
+            ) : (
+              !searchQuery && (
+                <div className="self-stretch min-w-[280px] min-h-[134px] p-2 flex items-start">
+                  <div
+                    className="flex-1 self-stretch p-6 rounded-xl flex flex-col justify-center items-center"
+                    style={{
+                      background: isDarkMode
+                        ? 'rgba(42, 44, 52, 0.33)'
+                        : 'rgba(222, 228, 233, 0.33)',
+                    }}
+                  >
+                    <p
+                      className="self-stretch text-center font-avenir font-medium text-[14px] leading-[21.7px]"
+                      style={{ color: isDarkMode ? '#808894' : '#3D444D' }}
+                    >
+                      No address found. Try importing a CSV file?
+                    </p>
+                  </div>
+                </div>
+              )
             )}
           </div>
         </div>
