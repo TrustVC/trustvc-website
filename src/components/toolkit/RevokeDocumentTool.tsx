@@ -81,6 +81,81 @@ const submitRevoke = async ({
   }
 }
 
+// Shown until a MetaMask wallet is connected: the connect prompt, or a spinner while
+// MetaMask asks the user to confirm.
+const renderConnectPrompt = ({
+  isDarkMode,
+  isConnecting,
+  connectionError,
+  onConnect,
+}: {
+  isDarkMode: boolean
+  isConnecting: boolean
+  connectionError: string
+  onConnect: () => void
+}) => {
+  if (isConnecting) {
+    return (
+      <div
+        className="flex min-h-[360px] flex-col items-center justify-center px-4 py-16 text-center"
+        aria-live="polite"
+        aria-busy="true"
+      >
+        <span
+          aria-hidden="true"
+          className="size-12 animate-spin rounded-full border-[6px] border-neutral-60 border-t-primary-60 border-r-primary-60"
+        />
+        <span
+          className={clsx(
+            'mt-5 font-urbanist text-lg font-medium',
+            isDarkMode ? 'text-neutral-60' : 'text-neutral-10'
+          )}
+        >
+          Awaiting Metamask Confirmation
+        </span>
+        <span
+          className={clsx(
+            'mt-1 font-avenir text-sm font-normal',
+            isDarkMode ? 'text-neutral-50' : 'text-neutral-20'
+          )}
+        >
+          Please log in to your MetaMask extension and connect your wallet.
+        </span>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex min-h-[360px] flex-col items-center justify-start px-4 pb-12 pt-20 sm:px-8 sm:pt-24">
+      <span
+        className={clsx(
+          'max-w-[960px] text-center font-avenir text-sm font-normal leading-[155%]',
+          isDarkMode ? 'text-neutral-50' : 'text-neutral-30'
+        )}
+      >
+        Revoking writes a transaction to the document store. You’ll need to
+        connect a wallet with revoker rights on that store. Please ensure that
+        you have enough cryptocurrency to complete the transaction. Supported
+        blockchains: Ethereum &amp; Polygon.
+      </span>
+      <button
+        type="button"
+        onClick={onConnect}
+        disabled={isConnecting}
+        aria-busy={isConnecting}
+        className="mt-5 inline-flex min-h-10 w-full max-w-[260px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary-50 px-6 font-urbanist text-sm font-bold text-white disabled:cursor-wait disabled:opacity-70"
+      >
+        Connect Wallet
+      </button>
+      {connectionError && (
+        <div className="mt-3">
+          <StatusNote kind="error" message={connectionError} />
+        </div>
+      )}
+    </div>
+  )
+}
+
 const RevokeDocumentTool = ({ isDarkMode }: RevokeDocumentToolProps) => {
   const {
     account,
@@ -157,66 +232,12 @@ const RevokeDocumentTool = ({ isDarkMode }: RevokeDocumentToolProps) => {
   }
 
   if (!connected) {
-    if (isConnecting) {
-      return (
-        <div
-          className="flex min-h-[360px] flex-col items-center justify-center px-4 py-16 text-center"
-          aria-live="polite"
-          aria-busy="true"
-        >
-          <span
-            aria-hidden="true"
-            className="size-12 animate-spin rounded-full border-[6px] border-neutral-60 border-t-primary-60 border-r-primary-60"
-          />
-          <span
-            className={clsx(
-              'mt-5 font-urbanist text-lg font-medium',
-              isDarkMode ? 'text-neutral-60' : 'text-neutral-10'
-            )}
-          >
-            Awaiting Metamask Confirmation
-          </span>
-          <span
-            className={clsx(
-              'mt-1 font-avenir text-sm font-normal',
-              isDarkMode ? 'text-neutral-50' : 'text-neutral-20'
-            )}
-          >
-            Please log in to your MetaMask extension and connect your wallet.
-          </span>
-        </div>
-      )
-    }
-
-    return (
-      <div className="flex min-h-[360px] flex-col items-center justify-start px-4 pb-12 pt-20 sm:px-8 sm:pt-24">
-        <span
-          className={clsx(
-            'max-w-[960px] text-center font-avenir text-sm font-normal leading-[155%]',
-            isDarkMode ? 'text-neutral-50' : 'text-neutral-30'
-          )}
-        >
-          Revoking writes a transaction to the document store. You’ll need to
-          connect a wallet with revoker rights on that store. Please ensure that
-          you have enough cryptocurrency to complete the transaction. Supported
-          blockchains: Ethereum &amp; Polygon.
-        </span>
-        <button
-          type="button"
-          onClick={() => void connectWallet()}
-          disabled={isConnecting}
-          aria-busy={isConnecting}
-          className="mt-5 inline-flex min-h-10 w-full max-w-[260px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary-50 px-6 font-urbanist text-sm font-bold text-white disabled:cursor-wait disabled:opacity-70"
-        >
-          Connect Wallet
-        </button>
-        {connectionError && (
-          <div className="mt-3">
-            <StatusNote kind="error" message={connectionError} />
-          </div>
-        )}
-      </div>
-    )
+    return renderConnectPrompt({
+      isDarkMode,
+      isConnecting,
+      connectionError,
+      onConnect: () => void connectWallet(),
+    })
   }
 
   const confirmRevoke = async () => {
