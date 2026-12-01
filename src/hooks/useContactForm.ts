@@ -477,7 +477,7 @@ export const useContactForm = (options: UseContactFormOptions) => {
                       source: 'support-api',
                       tags: { 'upload.stage': 'presigned_put' },
                     })
-                    return Promise.reject(err)
+                    throw err
                   })
               })
             )

@@ -141,13 +141,13 @@ export const AssetManagementApplication: FunctionComponent<
   const onDestroyToken = (
     { remarks }: { remarks: string } = { remarks: '0x' }
   ) => {
-    destroyToken({ tokenId, remarks })
+    void destroyToken({ tokenId, remarks })
   }
 
   const onRestoreToken = (
     { remarks }: { remarks: string } = { remarks: '0x' }
   ) => {
-    restoreToken({ tokenId, remarks })
+    void restoreToken({ tokenId, remarks })
   }
 
   const onSetFormAction = useCallback(

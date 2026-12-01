@@ -33,7 +33,7 @@ export const ActionLoader: React.FC<ActionLoaderProps> = ({ loadDocument }) => {
 
     // Clean URL immediately so a refresh doesn't re-trigger
     navigate('/', { replace: true })
-    ;(async () => {
+    void (async () => {
       try {
         const action = JSON.parse(decodeURIComponent(query))
         const { type, payload } = action ?? {}

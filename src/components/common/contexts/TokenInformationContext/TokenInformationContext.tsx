@@ -453,7 +453,7 @@ export const TokenInformationContextProvider: FunctionComponent<
   // Refresh escrow state whenever holder transfer is successful — transferHolder also
   // mutates prevHolder (and prevBeneficiary, for a dual-role mint), not just holder.
   useEffect(() => {
-    if (changeHolderState === 'CONFIRMED') updateTitleEscrow()
+    if (changeHolderState === 'CONFIRMED') void updateTitleEscrow()
   }, [changeHolderState, updateTitleEscrow])
 
   useEffect(() => {
@@ -462,41 +462,41 @@ export const TokenInformationContextProvider: FunctionComponent<
 
   // Update entire title escrow whenever endorse is successful
   useEffect(() => {
-    if (endorseBeneficiaryState === 'CONFIRMED') updateTitleEscrow()
+    if (endorseBeneficiaryState === 'CONFIRMED') void updateTitleEscrow()
   }, [endorseBeneficiaryState, updateTitleEscrow])
 
   // Update entire title escrow whenever transferTo is successful
   useEffect(() => {
-    if (returnToIssuerState === 'CONFIRMED') updateTitleEscrow()
+    if (returnToIssuerState === 'CONFIRMED') void updateTitleEscrow()
   }, [returnToIssuerState, updateTitleEscrow])
 
   // Update entire title escrow whenever token is burnt
   useEffect(() => {
-    if (destroyTokenState === 'CONFIRMED') updateTitleEscrow()
+    if (destroyTokenState === 'CONFIRMED') void updateTitleEscrow()
   }, [destroyTokenState, updateTitleEscrow])
 
   useEffect(() => {
-    if (restoreTokenState === 'CONFIRMED') updateTitleEscrow()
+    if (restoreTokenState === 'CONFIRMED') void updateTitleEscrow()
   }, [restoreTokenState, updateTitleEscrow])
 
   // Update entire title escrow whenever endorse transfer to beneficiary and holder is successful
   useEffect(() => {
-    if (transferOwnerHoldersState === 'CONFIRMED') updateTitleEscrow()
+    if (transferOwnerHoldersState === 'CONFIRMED') void updateTitleEscrow()
   }, [transferOwnerHoldersState, updateTitleEscrow])
 
   // Update entire title escrow whenever reject transfer to holder is successful
   useEffect(() => {
-    if (rejectTransferOwnerState === 'CONFIRMED') updateTitleEscrow()
+    if (rejectTransferOwnerState === 'CONFIRMED') void updateTitleEscrow()
   }, [rejectTransferOwnerState, updateTitleEscrow])
 
   // Update entire title escrow whenever reject transfer holder is successful
   useEffect(() => {
-    if (rejectTransferHolderState === 'CONFIRMED') updateTitleEscrow()
+    if (rejectTransferHolderState === 'CONFIRMED') void updateTitleEscrow()
   }, [rejectTransferHolderState, updateTitleEscrow])
 
   // Update entire title escrow whenever reject transfer owners is successful
   useEffect(() => {
-    if (rejectTransferOwnerHolderState === 'CONFIRMED') updateTitleEscrow()
+    if (rejectTransferOwnerHolderState === 'CONFIRMED') void updateTitleEscrow()
   }, [rejectTransferOwnerHolderState, updateTitleEscrow])
 
   // Refresh escrow after BoE lifecycle actions
@@ -506,7 +506,7 @@ export const TokenInformationContextProvider: FunctionComponent<
       rejectObligationState === 'CONFIRMED' ||
       dischargeObligationState === 'CONFIRMED'
     ) {
-      updateTitleEscrow()
+      void updateTitleEscrow()
     }
   }, [
     acceptObligationState,

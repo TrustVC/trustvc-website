@@ -93,7 +93,7 @@ export const useEndorsementChain = ({
         setEndorsementChainStatus({ status: 'error', errorMessage })
       }
     }
-    fetchEndorsementData()
+    void fetchEndorsementData()
 
     return () => {
       cancelled = true

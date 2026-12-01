@@ -230,7 +230,7 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
       return
     }
     let cancelled = false
-    checkEIP7702Delegation(account, rpcUrl).then(result => {
+    void checkEIP7702Delegation(account, rpcUrl).then(result => {
       if (!cancelled) setIsDelegated(result)
     })
     return () => {

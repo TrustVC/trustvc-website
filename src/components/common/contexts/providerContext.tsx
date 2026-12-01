@@ -452,7 +452,7 @@ export const ProviderContextProvider: FunctionComponent<
 
     const handleDisconnect = () => {
       if (providerType !== SIGNER_TYPE.METAMASK) return
-      disconnectWallet(true)
+      void disconnectWallet(true)
     }
 
     window.ethereum
