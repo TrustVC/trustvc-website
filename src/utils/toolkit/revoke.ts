@@ -143,7 +143,7 @@ const revertData = (err: unknown): string => {
     record.message,
     err instanceof Error ? err.message : err
   )
-  const fromMessage = message.match(/data="(0x[0-9a-f]+)"/i)
+  const fromMessage = /data="(0x[0-9a-f]+)"/i.exec(message)
   return fromMessage?.[1]?.toLowerCase() ?? ''
 }
 

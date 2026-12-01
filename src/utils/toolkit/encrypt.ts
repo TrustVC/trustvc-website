@@ -1,7 +1,6 @@
 import {
   decryptString,
   encryptString,
-  generateEncryptionKey,
   type IEncryptionResults,
 } from '@trustvc/trustvc'
 import { INVALID_JSON_MESSAGE } from './types'
@@ -19,7 +18,7 @@ export const ENCRYPTED_PAYLOAD_OBJECT_MESSAGE =
 const isJsonObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-export { generateEncryptionKey }
+export { generateEncryptionKey } from '@trustvc/trustvc'
 
 export const encryptDocument = (
   rawDocument: string,
@@ -106,7 +105,7 @@ export const toEncryptErrorMessage = (
     return 'No secret key found. Enter the key that was used to encrypt this document in the Key field above, or paste a payload that includes a "key" field.'
   }
 
-  const missingFieldsMatch = message.match(/^Missing (.+)$/)
+  const missingFieldsMatch = /^Missing (.+)$/.exec(message)
   if (missingFieldsMatch) {
     return `This doesn't look like a complete encrypted payload — it's missing: ${missingFieldsMatch[1]}. Paste the full JSON produced by the Encrypt tool.`
   }
