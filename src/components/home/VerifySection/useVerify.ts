@@ -680,7 +680,18 @@ const getDocumentTags = (
     tags.push('Negotiable')
   }
 
-  // Determine document schema type
+  const schemaTag = getSchemaTag(document)
+  if (schemaTag) tags.push(schemaTag)
+
+  // Add token registry version tag if available (classic ETR only)
+  const registryTag = getTokenRegistryTag(tokenRegistryVersion)
+  if (!isObligationDocument && registryTag) tags.push(registryTag)
+
+  return tags
+}
+
+// OA, W3C VC V2.0 / V1.1, or undefined when the document matches neither.
+const getSchemaTag = (document: any): string | undefined => {
   const isOAV2 =
     isRawV2Document(document) ||
     isSignedWrappedV2Document(document) ||
@@ -692,27 +703,43 @@ const getDocumentTags = (
   const isW3CVC = vc.isSignedDocument(document) || vc.isRawDocument(document)
   const isW3CVCVersion2_0 = isW3CVC ? vc.isSignedDocumentV2_0(document) : null
 
-  // Add document schema tag
-  if (isOAV2 || isOAV3) {
-    tags.push('OA')
-  } else if (isW3CVC) {
-    if (isW3CVCVersion2_0) {
-      tags.push('W3C VC V2.0')
-    } else {
-      tags.push('W3C VC V1.1')
-    }
-  }
+  if (isOAV2 || isOAV3) return 'OA'
+  if (!isW3CVC) return undefined
+  return isW3CVCVersion2_0 ? 'W3C VC V2.0' : 'W3C VC V1.1'
+}
 
-  // Add token registry version tag if available (classic ETR only)
-  if (!isObligationDocument) {
-    if (tokenRegistryVersion === 'V4') {
-      tags.push('TR V4')
-    } else if (tokenRegistryVersion === 'V5') {
-      tags.push('TR V5')
-    }
-  }
+const getTokenRegistryTag = (
+  tokenRegistryVersion: TokenRegistryVersion
+): string | undefined => {
+  if (tokenRegistryVersion === 'V4') return 'TR V4'
+  if (tokenRegistryVersion === 'V5') return 'TR V5'
+  return undefined
+}
 
-  return tags
+const getRegistryAddress = (
+  doc: any,
+  obligation: boolean,
+  transferable: boolean
+): string | undefined => {
+  if (obligation) return getObligationRegistryAddress(doc)
+  if (transferable) return getTokenRegistryAddress(doc)
+  return undefined
+}
+
+// Classic ETR only; a failed lookup leaves the version unknown rather than failing verification.
+const detectTransferableRegistryVersion = async (
+  doc: unknown,
+  rpcUrl: string
+): Promise<TokenRegistryVersion> => {
+  try {
+    // Create a simple provider for the detection
+    const { ethers } = await import('ethers')
+    const provider = new ethers.providers.JsonRpcProvider(rpcUrl)
+    return await detectTokenRegistryVersion(doc, provider)
+  } catch (error) {
+    console.error('Failed to detect token registry version:', error)
+    return null
+  }
 }
 
 const getDocumentData = (wrappedDocument: any) => {
@@ -832,11 +859,7 @@ export const useVerify = (): UseVerifyReturn => {
     setIsObligationContext(obligation)
 
     // Extract registry address (tokenRegistry or obligationRegistry)
-    const registryAddress = obligation
-      ? getObligationRegistryAddress(doc as any)
-      : transferable
-        ? getTokenRegistryAddress(doc as any)
-        : undefined
+    const registryAddress = getRegistryAddress(doc, obligation, transferable)
     setTokenRegistryAddress(registryAddress)
     setTokenRegistryAddressContext(registryAddress || null)
 
@@ -858,18 +881,9 @@ export const useVerify = (): UseVerifyReturn => {
     }
 
     // Detect token registry version (async). Obligation registries are always V5-style.
-    let trVersion: TokenRegistryVersion = null
-    if (obligation) {
-      trVersion = 'V5'
-    } else if (transferable && rpcUrl) {
-      try {
-        // Create a simple provider for the detection
-        const { ethers } = await import('ethers')
-        const provider = new ethers.providers.JsonRpcProvider(rpcUrl)
-        trVersion = await detectTokenRegistryVersion(doc, provider)
-      } catch (error) {
-        console.error('Failed to detect token registry version:', error)
-      }
+    let trVersion: TokenRegistryVersion = obligation ? 'V5' : null
+    if (!obligation && transferable && rpcUrl) {
+      trVersion = await detectTransferableRegistryVersion(doc, rpcUrl)
     }
 
     if (isStale()) return
