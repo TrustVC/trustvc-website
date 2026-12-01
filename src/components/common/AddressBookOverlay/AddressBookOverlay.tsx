@@ -130,7 +130,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
                 className="min-h-[32px] p-1 rounded-lg flex items-center"
                 style={{
                   background: isDarkMode ? 'rgba(30, 32, 38, 1)' : 'white',
-                  border: `1px solid ${isDarkMode ? '#A9B2BB' : '#A9B2BB'}`,
+                  border: '1px solid #A9B2BB',
                 }}
               >
                 <div className="min-h-[32px] flex justify-center items-center">

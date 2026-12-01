@@ -90,8 +90,11 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
   const hasResolvers = resolvers.length > 0
 
   return (
+    // Not itself interactive: it catches arrow / Enter / Escape keys bubbling up
+    // from the trigger button and the options, hence role="presentation".
     <div
       ref={dropdownRef}
+      role="presentation"
       className="flex-1 min-w-0 min-h-[32px] p-1 relative rounded-lg flex items-center"
       onKeyDown={handleKeyDown}
     >

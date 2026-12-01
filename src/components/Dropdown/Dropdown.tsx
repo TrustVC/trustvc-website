@@ -91,7 +91,10 @@ export const Dropdown: FunctionComponent<DropdownProps> = ({
 
   const renderDropdownContent = () => {
     const content = (
+      // Not itself interactive: it catches clicks bubbling up from the items so the
+      // menu closes after a choice, hence role="presentation".
       <div
+        role="presentation"
         data-dropdown-content="true"
         onClick={e => {
           e.stopPropagation()
