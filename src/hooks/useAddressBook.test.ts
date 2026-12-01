@@ -2,6 +2,23 @@ import { renderHook, act, cleanup } from '@testing-library/react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { useAddressBook } from './useAddressBook'
 
+// jsdom has no Blob#text(); browsers do. Read through FileReader instead.
+if (!File.prototype.text) {
+  File.prototype.text = function (this: File) {
+    return new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result as string)
+      reader.onerror = () => reject(reader.error)
+      reader.readAsText(this)
+    })
+  }
+}
+
+const ALICE = '0x' + 'a'.repeat(40)
+const BOB = '0x' + 'b'.repeat(40)
+const csvFile = (text: string) =>
+  new File([text], 'book.csv', { type: 'text/csv' })
+
 describe('useAddressBook', () => {
   beforeEach(() => {
     localStorage.clear()
@@ -208,6 +225,51 @@ describe('useAddressBook', () => {
       })
 
       expect(resolved).toBeNull()
+    })
+  })
+
+  describe('importFromCsv', () => {
+    it('imports valid rows, counting invalid and duplicate ones as failed', async () => {
+      const { result } = renderHook(() => useAddressBook())
+      let counts: { success: number; failed: number } | undefined
+      await act(async () => {
+        counts = await result.current.importFromCsv(
+          csvFile(
+            `Name,Address\r\nAlice,${ALICE}\r\nBad,0x123\nAlice again,${ALICE}\nBob,${BOB}\n`
+          )
+        )
+      })
+      expect(counts).toEqual({ success: 2, failed: 2 })
+      expect(result.current.addressBook).toEqual([
+        { name: 'Alice', address: ALICE, source: 'Local' },
+        { name: 'Bob', address: BOB, source: 'Local' },
+      ])
+      expect(JSON.parse(localStorage.getItem('ADDRESS_BOOK') ?? '[]')).toEqual(
+        result.current.addressBook
+      )
+    })
+
+    it('rejects a file with no data rows', async () => {
+      const { result } = renderHook(() => useAddressBook())
+      await expect(
+        result.current.importFromCsv(csvFile('Name,Address\n'))
+      ).rejects.toThrow('CSV file is empty or has no data rows')
+    })
+
+    it('rejects a header without Name and Address columns', async () => {
+      const { result } = renderHook(() => useAddressBook())
+      await expect(
+        result.current.importFromCsv(csvFile(`Label,Wallet\nAlice,${ALICE}\n`))
+      ).rejects.toThrow('Header must contain "Name" and "Address" columns')
+    })
+
+    it('rejects when the file cannot be read', async () => {
+      const { result } = renderHook(() => useAddressBook())
+      const unreadable = csvFile('')
+      unreadable.text = () => Promise.reject(new Error('io'))
+      await expect(result.current.importFromCsv(unreadable)).rejects.toThrow(
+        'Failed to read file'
+      )
     })
   })
 })
