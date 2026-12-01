@@ -673,11 +673,9 @@ const getDocumentTags = (
   }
 
   if (isObligationDocument) {
-    tags.push('Obligation')
-    tags.push('Negotiable')
+    tags.push('Obligation', 'Negotiable')
   } else if (isTransferableRecord(document)) {
-    tags.push('Transferable')
-    tags.push('Negotiable')
+    tags.push('Transferable', 'Negotiable')
   }
 
   const schemaTag = getSchemaTag(document)
@@ -828,8 +826,8 @@ export const useVerify = (): UseVerifyReturn => {
 
     const types = [...new Set(results.map(f => f.type))]
     const groupStatuses = types.map(type => computeGroupStatus(results, type))
-    const hasAtLeastOneValid = groupStatuses.some(s => s === 'VALID')
-    const hasNoInvalid = groupStatuses.every(s => s !== 'INVALID')
+    const hasAtLeastOneValid = groupStatuses.includes('VALID')
+    const hasNoInvalid = !groupStatuses.includes('INVALID')
     const isValid = hasAtLeastOneValid && hasNoInvalid
     const errorType = !isValid ? getErrorTypeFromFragments(results) : undefined
     if (!isValid) {
@@ -1035,14 +1033,16 @@ export const useVerify = (): UseVerifyReturn => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      void processFile(e.dataTransfer.files[0], 'drop')
+    const file = e.dataTransfer.files?.[0]
+    if (file) {
+      void processFile(file, 'drop')
     }
   }
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      void processFile(e.target.files[0], 'file_picker')
+    const file = e.target.files?.[0]
+    if (file) {
+      void processFile(file, 'file_picker')
       e.target.value = ''
     }
   }
