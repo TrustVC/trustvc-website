@@ -1018,7 +1018,8 @@ p.small {
 
   /* Submit Button */
   .submit-button {
-    background: var(--Primary-100-50, #7d80d7);
+    /* #686ad2, not #7d80d7: white text needs 4.5:1 (this gives 4.58). */
+    background: var(--Primary-100-60, #686ad2);
     width: 383px;
     max-width: 100%;
     height: 40px;
@@ -1318,10 +1319,6 @@ p.small {
   color: #000000 !important;
 }
 
-/* .dark-mode .text-primary-50 {
-  color: #000000 !important;
-} */
-
 .dark-mode button.bg-white {
   background: #1e2026 !important;
 }
@@ -1561,6 +1558,14 @@ p.small {
      to drop the compositing layer, making child icons disappear. */
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
+}
+
+/* People who asked their OS to reduce motion get a still logo row. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    -webkit-animation: none;
+    animation: none;
+  }
 }
 
 /* VerifySection - dropbox state variants */
@@ -3254,7 +3259,7 @@ p.small {
 
 .dark-mode .vr-attachment-count {
   background: rgba(48, 54, 61, 0.8);
-  color: #8b949e;
+  color: #959ca6; /* 4.5:1 on the badge; #8b949e was 4.2 */
 }
 
 .dark-mode .vr-attachment-tile {
