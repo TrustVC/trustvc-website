@@ -138,15 +138,11 @@ export const AssetManagementApplication: FunctionComponent<
         : v5RoleHash.RestorerRole,
   })
 
-  const onDestroyToken = (
-    { remarks }: { remarks: string } = { remarks: '0x' }
-  ) => {
+  const onDestroyToken = ({ remarks = '0x' }: { remarks?: string } = {}) => {
     void destroyToken({ tokenId, remarks })
   }
 
-  const onRestoreToken = (
-    { remarks }: { remarks: string } = { remarks: '0x' }
-  ) => {
+  const onRestoreToken = ({ remarks = '0x' }: { remarks?: string } = {}) => {
     void restoreToken({ tokenId, remarks })
   }
 
