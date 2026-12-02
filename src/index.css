@@ -1560,14 +1560,6 @@ p.small {
   transform: translateZ(0);
 }
 
-/* People who asked their OS to reduce motion get a still logo row. */
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    -webkit-animation: none;
-    animation: none;
-  }
-}
-
 /* VerifySection - dropbox state variants */
 .dropbox-area--centered {
   justify-content: center;
@@ -4414,10 +4406,7 @@ p.small {
   display: flex;
   align-items: center;
   cursor: pointer;
-  transition-property:
-    background-color, color, border-color, box-shadow, outline-offset;
-  transition-duration: 0.3s;
-  transition-timing-function: ease-in-out;
+  transition: all 0.3s ease-in-out;
   user-select: none;
   /* Button reset styles */
   background: none;
