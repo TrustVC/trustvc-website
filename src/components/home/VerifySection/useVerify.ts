@@ -825,9 +825,11 @@ export const useVerify = (): UseVerifyReturn => {
     setFragments(results)
 
     const types = [...new Set(results.map(f => f.type))]
-    const groupStatuses = types.map(type => computeGroupStatus(results, type))
-    const hasAtLeastOneValid = groupStatuses.includes('VALID')
-    const hasNoInvalid = !groupStatuses.includes('INVALID')
+    const groupStatuses = new Set(
+      types.map(type => computeGroupStatus(results, type))
+    )
+    const hasAtLeastOneValid = groupStatuses.has('VALID')
+    const hasNoInvalid = !groupStatuses.has('INVALID')
     const isValid = hasAtLeastOneValid && hasNoInvalid
     const errorType = !isValid ? getErrorTypeFromFragments(results) : undefined
     if (!isValid) {
