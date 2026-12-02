@@ -27,7 +27,7 @@ const JsonPanel = ({
   showClear = true,
   showDownload = false,
   downloadName = 'document.json',
-}: JsonPanelProps) => {
+}: Readonly<JsonPanelProps>) => {
   const [copyError, setCopyError] = useState(false)
   const copyAttemptRef = useRef(0)
 

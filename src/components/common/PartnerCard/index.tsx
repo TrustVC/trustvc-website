@@ -23,7 +23,7 @@ interface PartnerCardProps {
   isDarkMode: boolean
 }
 
-const PartnerCard = ({ partner, isDarkMode }: PartnerCardProps) => {
+const PartnerCard = ({ partner, isDarkMode }: Readonly<PartnerCardProps>) => {
   const verticalStyle = partner.verticalType
     ? (VERTICAL_TAG_STYLES[partner.verticalType] ?? DEFAULT_VERTICAL_STYLE)
     : null

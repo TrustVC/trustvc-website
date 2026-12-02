@@ -6,6 +6,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from 'react'
 import {
@@ -453,7 +454,7 @@ export const TokenInformationContextProvider: FunctionComponent<
   // Refresh escrow state whenever holder transfer is successful — transferHolder also
   // mutates prevHolder (and prevBeneficiary, for a dual-role mint), not just holder.
   useEffect(() => {
-    if (changeHolderState === 'CONFIRMED') updateTitleEscrow()
+    if (changeHolderState === 'CONFIRMED') void updateTitleEscrow()
   }, [changeHolderState, updateTitleEscrow])
 
   useEffect(() => {
@@ -462,41 +463,41 @@ export const TokenInformationContextProvider: FunctionComponent<
 
   // Update entire title escrow whenever endorse is successful
   useEffect(() => {
-    if (endorseBeneficiaryState === 'CONFIRMED') updateTitleEscrow()
+    if (endorseBeneficiaryState === 'CONFIRMED') void updateTitleEscrow()
   }, [endorseBeneficiaryState, updateTitleEscrow])
 
   // Update entire title escrow whenever transferTo is successful
   useEffect(() => {
-    if (returnToIssuerState === 'CONFIRMED') updateTitleEscrow()
+    if (returnToIssuerState === 'CONFIRMED') void updateTitleEscrow()
   }, [returnToIssuerState, updateTitleEscrow])
 
   // Update entire title escrow whenever token is burnt
   useEffect(() => {
-    if (destroyTokenState === 'CONFIRMED') updateTitleEscrow()
+    if (destroyTokenState === 'CONFIRMED') void updateTitleEscrow()
   }, [destroyTokenState, updateTitleEscrow])
 
   useEffect(() => {
-    if (restoreTokenState === 'CONFIRMED') updateTitleEscrow()
+    if (restoreTokenState === 'CONFIRMED') void updateTitleEscrow()
   }, [restoreTokenState, updateTitleEscrow])
 
   // Update entire title escrow whenever endorse transfer to beneficiary and holder is successful
   useEffect(() => {
-    if (transferOwnerHoldersState === 'CONFIRMED') updateTitleEscrow()
+    if (transferOwnerHoldersState === 'CONFIRMED') void updateTitleEscrow()
   }, [transferOwnerHoldersState, updateTitleEscrow])
 
   // Update entire title escrow whenever reject transfer to holder is successful
   useEffect(() => {
-    if (rejectTransferOwnerState === 'CONFIRMED') updateTitleEscrow()
+    if (rejectTransferOwnerState === 'CONFIRMED') void updateTitleEscrow()
   }, [rejectTransferOwnerState, updateTitleEscrow])
 
   // Update entire title escrow whenever reject transfer holder is successful
   useEffect(() => {
-    if (rejectTransferHolderState === 'CONFIRMED') updateTitleEscrow()
+    if (rejectTransferHolderState === 'CONFIRMED') void updateTitleEscrow()
   }, [rejectTransferHolderState, updateTitleEscrow])
 
   // Update entire title escrow whenever reject transfer owners is successful
   useEffect(() => {
-    if (rejectTransferOwnerHolderState === 'CONFIRMED') updateTitleEscrow()
+    if (rejectTransferOwnerHolderState === 'CONFIRMED') void updateTitleEscrow()
   }, [rejectTransferOwnerHolderState, updateTitleEscrow])
 
   // Refresh escrow after BoE lifecycle actions
@@ -506,7 +507,7 @@ export const TokenInformationContextProvider: FunctionComponent<
       rejectObligationState === 'CONFIRMED' ||
       dischargeObligationState === 'CONFIRMED'
     ) {
-      updateTitleEscrow()
+      void updateTitleEscrow()
     }
   }, [
     acceptObligationState,
@@ -533,55 +534,104 @@ export const TokenInformationContextProvider: FunctionComponent<
     rejectObligationErrorMessage ||
     dischargeObligationErrorMessage
 
+  const value = useMemo(
+    () => ({
+      tokenId,
+      tokenRegistryAddress,
+      titleEscrowAddress,
+      initialize,
+      holder: holder,
+      beneficiary: beneficiary,
+      approvedBeneficiary: approvedBeneficiary,
+      prevBeneficiary: prevBeneficiary,
+      prevHolder: prevHolder,
+      remark: remark,
+      changeHolder,
+      endorseBeneficiary,
+      returnToIssuer,
+      changeHolderState,
+      endorseBeneficiaryState,
+      returnToIssuerState,
+      destroyTokenState,
+      destroyToken,
+      isReturnedToIssuer,
+      isTokenBurnt,
+      isTitleEscrow,
+      documentOwner,
+      nominate,
+      nominateState,
+      transferOwners,
+      transferOwnerHoldersState,
+      rejectTransferOwner,
+      rejectTransferOwnerState,
+      rejectTransferHolder,
+      rejectTransferHolderState,
+      rejectTransferOwnerHolder,
+      rejectTransferOwnerHolderState,
+      resetStates,
+      restoreToken,
+      restoreTokenState,
+      resetProviders,
+      errorMessage,
+      obligationStatus: isObligation ? obligationStatus : undefined,
+      acceptObligation,
+      acceptObligationState,
+      rejectObligation,
+      rejectObligationState,
+      dischargeObligation,
+      dischargeObligationState,
+    }),
+    [
+      tokenId,
+      tokenRegistryAddress,
+      titleEscrowAddress,
+      initialize,
+      holder,
+      beneficiary,
+      approvedBeneficiary,
+      prevBeneficiary,
+      prevHolder,
+      remark,
+      changeHolder,
+      endorseBeneficiary,
+      returnToIssuer,
+      changeHolderState,
+      endorseBeneficiaryState,
+      returnToIssuerState,
+      destroyTokenState,
+      destroyToken,
+      isReturnedToIssuer,
+      isTokenBurnt,
+      isTitleEscrow,
+      documentOwner,
+      nominate,
+      nominateState,
+      transferOwners,
+      transferOwnerHoldersState,
+      rejectTransferOwner,
+      rejectTransferOwnerState,
+      rejectTransferHolder,
+      rejectTransferHolderState,
+      rejectTransferOwnerHolder,
+      rejectTransferOwnerHolderState,
+      resetStates,
+      restoreToken,
+      restoreTokenState,
+      resetProviders,
+      errorMessage,
+      isObligation,
+      obligationStatus,
+      acceptObligation,
+      acceptObligationState,
+      rejectObligation,
+      rejectObligationState,
+      dischargeObligation,
+      dischargeObligationState,
+    ]
+  )
+
   return (
-    <TokenInformationContext.Provider
-      value={{
-        tokenId,
-        tokenRegistryAddress,
-        titleEscrowAddress,
-        initialize,
-        holder: holder,
-        beneficiary: beneficiary,
-        approvedBeneficiary: approvedBeneficiary,
-        prevBeneficiary: prevBeneficiary,
-        prevHolder: prevHolder,
-        remark: remark,
-        changeHolder,
-        endorseBeneficiary,
-        returnToIssuer,
-        changeHolderState,
-        endorseBeneficiaryState,
-        returnToIssuerState,
-        destroyTokenState,
-        destroyToken,
-        isReturnedToIssuer,
-        isTokenBurnt,
-        isTitleEscrow,
-        documentOwner,
-        nominate,
-        nominateState,
-        transferOwners,
-        transferOwnerHoldersState,
-        rejectTransferOwner,
-        rejectTransferOwnerState,
-        rejectTransferHolder,
-        rejectTransferHolderState,
-        rejectTransferOwnerHolder,
-        rejectTransferOwnerHolderState,
-        resetStates,
-        restoreToken,
-        restoreTokenState,
-        resetProviders,
-        errorMessage,
-        obligationStatus: isObligation ? obligationStatus : undefined,
-        acceptObligation,
-        acceptObligationState,
-        rejectObligation,
-        rejectObligationState,
-        dischargeObligation,
-        dischargeObligationState,
-      }}
-    >
+    <TokenInformationContext.Provider value={value}>
       {children}
     </TokenInformationContext.Provider>
   )

@@ -141,7 +141,7 @@ export const useCredentialVerification = (
 
     let cancelled = false
 
-    Promise.all(
+    void Promise.all(
       credentials.map(async credential => {
         try {
           const fragments = (await withTimeout(

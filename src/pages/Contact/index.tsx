@@ -19,7 +19,7 @@ interface ContactProps {
   isDarkMode: boolean
 }
 
-const Contact = ({ isDarkMode }: ContactProps) => {
+const Contact = ({ isDarkMode }: Readonly<ContactProps>) => {
   const recaptchaRef = useRef<RecaptchaHandle>(null)
   const {
     email,

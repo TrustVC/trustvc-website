@@ -7,7 +7,7 @@ type StatusNoteProps = {
   message: string
 }
 
-const StatusNote = ({ kind, message }: StatusNoteProps) => (
+const StatusNote = ({ kind, message }: Readonly<StatusNoteProps>) => (
   <div className="flex items-start gap-2 min-h-[21px]">
     <ToolkitIcon
       src={

@@ -47,7 +47,7 @@ const NextArticleFallback = ({ isDarkMode }: { isDarkMode: boolean }) => (
   />
 )
 
-const NewsDetail = ({ isDarkMode }: NewsDetailProps) => {
+const NewsDetail = ({ isDarkMode }: Readonly<NewsDetailProps>) => {
   const { slug } = useParams<{ slug: string }>()
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })

@@ -7,7 +7,12 @@ type ToolkitIconProps = {
   className?: string
 }
 
-const ToolkitIcon = ({ src, alt, size = 24, className }: ToolkitIconProps) => (
+const ToolkitIcon = ({
+  src,
+  alt,
+  size = 24,
+  className,
+}: Readonly<ToolkitIconProps>) => (
   <span
     className={clsx('inline-flex overflow-clip shrink-0', className)}
     style={{ width: size, height: size }}

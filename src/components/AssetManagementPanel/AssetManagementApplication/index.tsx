@@ -38,12 +38,9 @@ interface AssetManagementIsNotTransferableDocumentProps {
   isExpired: boolean
 }
 
-type AssetManagementApplicationProps = (
+type AssetManagementApplicationProps =
   | AssetManagementIsNotTransferableDocumentProps
   | AssetManagementIsTransferableDocumentProps
-) & {
-  isSampleDocument: boolean
-}
 
 export const AssetManagementApplication: FunctionComponent<
   AssetManagementApplicationProps
@@ -58,7 +55,6 @@ export const AssetManagementApplication: FunctionComponent<
     isTransferableDocument,
     isExpired,
   } = props as AssetManagementIsTransferableDocumentProps
-  // const isSampleDocument = props.isSampleDocument
   const {
     initialize,
     approvedBeneficiary: nominee,
@@ -69,7 +65,6 @@ export const AssetManagementApplication: FunctionComponent<
     isReturnedToIssuer,
     isTokenBurnt,
     isTitleEscrow,
-    documentOwner,
     // nominate
     nominate,
     nominateState,
@@ -138,16 +133,12 @@ export const AssetManagementApplication: FunctionComponent<
         : v5RoleHash.RestorerRole,
   })
 
-  const onDestroyToken = (
-    { remarks }: { remarks: string } = { remarks: '0x' }
-  ) => {
-    destroyToken({ tokenId, remarks })
+  const onDestroyToken = ({ remarks = '0x' }: { remarks?: string } = {}) => {
+    void destroyToken({ tokenId, remarks })
   }
 
-  const onRestoreToken = (
-    { remarks }: { remarks: string } = { remarks: '0x' }
-  ) => {
-    restoreToken({ tokenId, remarks })
+  const onRestoreToken = ({ remarks = '0x' }: { remarks?: string } = {}) => {
+    void restoreToken({ tokenId, remarks })
   }
 
   const onSetFormAction = useCallback(
@@ -263,9 +254,7 @@ export const AssetManagementApplication: FunctionComponent<
           prevHolder={prevHolder}
           account={account}
           formAction={assetManagementAction}
-          tokenRegistryAddress={tokenRegistryAddress}
           onSetFormAction={onSetFormAction}
-          documentOwner={documentOwner}
           isRestorer={hasRestorerRole}
           isAcceptor={hasAccepterRole}
           isReturnedToIssuer={isReturnedToIssuer}

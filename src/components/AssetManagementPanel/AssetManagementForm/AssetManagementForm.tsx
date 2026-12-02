@@ -97,14 +97,123 @@ interface AssetManagementFormProps
   isReturnedToIssuer: boolean
   isTokenBurnt: boolean
   isExpired?: boolean
-  documentOwner?: string
-  tokenRegistryAddress: string
   account?: string
   formAction: AssetManagementActions
   onSetFormAction: (nextFormAction: AssetManagementActions) => void
   setShowEndorsementChain: (payload: boolean) => void
   refreshEndorsementChain?: () => void
   errorMessage?: string
+}
+
+// Actions that render the ActionForm (everything except None).
+const ACTION_FORM_ACTIONS = [
+  AssetManagementActions.TransferHolder,
+  AssetManagementActions.TransferOwner,
+  AssetManagementActions.TransferOwnerHolder,
+  AssetManagementActions.EndorseBeneficiary,
+  AssetManagementActions.NominateBeneficiary,
+  AssetManagementActions.ReturnToIssuer,
+  AssetManagementActions.AcceptReturnToIssuer,
+  AssetManagementActions.RejectReturnToIssuer,
+  AssetManagementActions.RejectTransferOwnerHolder,
+  AssetManagementActions.RejectTransferOwner,
+  AssetManagementActions.RejectTransferHolder,
+  AssetManagementActions.AcceptObligation,
+  AssetManagementActions.RejectObligation,
+  AssetManagementActions.DischargeObligation,
+] as const
+type ActionFormAction = (typeof ACTION_FORM_ACTIONS)[number]
+const ACTION_FORM_ACTION_SET = new Set<AssetManagementActions>(
+  ACTION_FORM_ACTIONS
+)
+const isActionFormAction = (
+  action: AssetManagementActions
+): action is ActionFormAction => ACTION_FORM_ACTION_SET.has(action)
+
+const isSameAddress = (a?: string, b?: string): boolean =>
+  !!a && !!b && a.toLowerCase() === b.toLowerCase()
+
+const isSetAddress = (address?: string): boolean =>
+  !!address && address !== InitialAddress
+
+interface Roles {
+  isHolder: boolean
+  isBeneficiary: boolean
+  hasNominee: boolean
+  hasPreviousHolder: boolean
+  hasPreviousBeneficiary: boolean
+}
+
+const getRoles = ({
+  isTitleEscrow,
+  account,
+  holder,
+  beneficiary,
+  nominee,
+  prevHolder,
+  prevBeneficiary,
+}: ContractState & { isTitleEscrow: boolean; account?: string }): Roles => ({
+  isHolder: isTitleEscrow && isSameAddress(account, holder),
+  isBeneficiary: isTitleEscrow && isSameAddress(account, beneficiary),
+  hasNominee: isSetAddress(nominee),
+  hasPreviousHolder: isSetAddress(prevHolder),
+  hasPreviousBeneficiary: isSetAddress(prevBeneficiary),
+})
+
+// Classic ETR Manage Assets (master BeneficiaryAndHolder / Holder / Beneficiary forms)
+// also apply while BoE is Issued — obligation registry maps the same UI methods to
+// *ObligationRegistry SDK helpers. Accept/reject/discharge are additive, not replacements.
+const getTransferPermissions = (
+  { isHolder, isBeneficiary, hasNominee }: Roles,
+  isActiveTitleEscrow: boolean
+) => ({
+  canTransferHolder: isActiveTitleEscrow && isHolder,
+  canTransferBeneficiary: isActiveTitleEscrow && isHolder && isBeneficiary,
+  canTransferOwners: isActiveTitleEscrow && isHolder && isBeneficiary,
+  canNominateBeneficiary: isActiveTitleEscrow && isBeneficiary && !isHolder,
+  canEndorseBeneficiary: isActiveTitleEscrow && isHolder && hasNominee,
+})
+
+const getRejectTransferPermissions = (
+  { isHolder, isBeneficiary, hasPreviousHolder, hasPreviousBeneficiary }: Roles,
+  canReject: boolean
+) => {
+  // canReject: reject-transfer is supported and the title is in active escrow
+  const isHolderAndBeneficiary = isHolder && isBeneficiary
+  const holderCanReject = canReject && isHolder && hasPreviousHolder
+  const beneficiaryCanReject =
+    canReject && isBeneficiary && hasPreviousBeneficiary
+  return {
+    canRejectOwnerHolderTransfer: holderCanReject && beneficiaryCanReject,
+    canRejectHolderTransfer:
+      !isHolderAndBeneficiary &&
+      holderCanReject &&
+      !(isBeneficiary && hasPreviousBeneficiary),
+    canRejectOwnerTransfer:
+      !isHolderAndBeneficiary &&
+      beneficiaryCanReject &&
+      !(isHolder && hasPreviousHolder),
+  }
+}
+
+// BoE lifecycle — owner and holder must differ
+const getObligationPermissions = (
+  { isHolder, isBeneficiary }: Roles,
+  isActiveObligation: boolean,
+  obligationStatus?: number
+) => {
+  const canActAsHolder = isActiveObligation && isHolder && !isBeneficiary
+  const canAcceptOrReject =
+    canActAsHolder && obligationStatus === ObligationDocumentStatus.Issued
+  return {
+    canAcceptObligation: canAcceptOrReject,
+    canRejectObligation: canAcceptOrReject,
+    canDischargeObligation:
+      isActiveObligation &&
+      isBeneficiary &&
+      !isHolder &&
+      obligationStatus === ObligationDocumentStatus.Accepted,
+  }
 }
 
 export const AssetManagementForm: FunctionComponent<
@@ -118,7 +227,6 @@ export const AssetManagementForm: FunctionComponent<
 
   account,
   formAction,
-  tokenRegistryAddress,
   onSetFormAction,
   isRestorer,
   isAcceptor,
@@ -162,23 +270,16 @@ export const AssetManagementForm: FunctionComponent<
   const isObligation = useIsObligation()
   const isTokenRegistryV5 = tokenRegistryVersion === TokenRegistryVersions.V5
   const isActiveTitleEscrow = isTitleEscrow && !isReturnedToIssuer
-  const isHolder =
-    isTitleEscrow &&
-    !!account &&
-    !!holder &&
-    account.toLowerCase() === holder.toLowerCase()
-  const isBeneficiary =
-    isTitleEscrow &&
-    !!account &&
-    !!beneficiary &&
-    account.toLowerCase() === beneficiary.toLowerCase()
-  const isHolderAndBeneficiary = isHolder && isBeneficiary
-  const hasNominee = !!nominee && nominee !== InitialAddress
-  const hasPreviousBeneficiary =
-    !!prevBeneficiary && prevBeneficiary !== InitialAddress
-  const hasPreviousHolder = !!prevHolder && prevHolder !== InitialAddress
-  const canRejectAfterTransferOwners =
-    hasPreviousHolder && hasPreviousBeneficiary
+  const roles = getRoles({
+    isTitleEscrow,
+    account,
+    holder,
+    beneficiary,
+    nominee,
+    prevHolder,
+    prevBeneficiary,
+  })
+  const { isHolder, isBeneficiary } = roles
 
   // BoE return-to-issuer matches classic ETR: dual role, title still in escrow.
   const canReturnToIssuer = isBeneficiary && isHolder && !isReturnedToIssuer
@@ -191,76 +292,46 @@ export const AssetManagementForm: FunctionComponent<
   const canHandleRestore = isTitleEscrow && isRestorer && isReturnedToIssuer
   const canHandleShred = isTitleEscrow && isAcceptor && isReturnedToIssuer
 
-  // Classic ETR Manage Assets (master BeneficiaryAndHolder / Holder / Beneficiary forms)
-  // also apply while BoE is Issued — obligation registry maps the same UI methods to
-  // *ObligationRegistry SDK helpers. Accept/reject/discharge are additive, not replacements.
   const supportsRejectTransfer = isTokenRegistryV5 || isObligation
-  const canTransferHolder = isActiveTitleEscrow && isHolder
-  const canTransferBeneficiary = isActiveTitleEscrow && isHolderAndBeneficiary
-  const canTransferOwners = isActiveTitleEscrow && isHolder && isBeneficiary
-  const canNominateBeneficiary =
-    isActiveTitleEscrow && isBeneficiary && !isHolder
-  const canEndorseBeneficiary = isActiveTitleEscrow && isHolder && hasNominee
-  const canRejectOwnerHolderTransfer =
-    supportsRejectTransfer &&
-    isActiveTitleEscrow &&
-    isHolder &&
-    isBeneficiary &&
-    hasPreviousHolder &&
-    hasPreviousBeneficiary &&
-    canRejectAfterTransferOwners
-  const canRejectHolderTransfer =
-    !isHolderAndBeneficiary &&
-    supportsRejectTransfer &&
-    isActiveTitleEscrow &&
-    isHolder &&
-    hasPreviousHolder &&
-    !(isBeneficiary && hasPreviousBeneficiary)
-  const canRejectOwnerTransfer =
-    !isHolderAndBeneficiary &&
-    supportsRejectTransfer &&
-    isActiveTitleEscrow &&
-    isBeneficiary &&
-    hasPreviousBeneficiary &&
-    !(isHolder && hasPreviousHolder)
-
-  // BoE lifecycle — owner and holder must differ
-  const canAcceptObligation =
-    isObligation &&
-    isActiveTitleEscrow &&
-    isHolder &&
-    !isBeneficiary &&
-    obligationStatus === ObligationDocumentStatus.Issued
-  const canRejectObligation =
-    isObligation &&
-    isActiveTitleEscrow &&
-    isHolder &&
-    !isBeneficiary &&
-    obligationStatus === ObligationDocumentStatus.Issued
-  const canDischargeObligation =
-    isObligation &&
-    isActiveTitleEscrow &&
-    isBeneficiary &&
-    !isHolder &&
-    obligationStatus === ObligationDocumentStatus.Accepted
+  const {
+    canTransferHolder,
+    canTransferBeneficiary,
+    canTransferOwners,
+    canNominateBeneficiary,
+    canEndorseBeneficiary,
+  } = getTransferPermissions(roles, isActiveTitleEscrow)
+  const {
+    canRejectOwnerHolderTransfer,
+    canRejectHolderTransfer,
+    canRejectOwnerTransfer,
+  } = getRejectTransferPermissions(
+    roles,
+    supportsRejectTransfer && isActiveTitleEscrow
+  )
+  const { canAcceptObligation, canRejectObligation, canDischargeObligation } =
+    getObligationPermissions(
+      roles,
+      isObligation && isActiveTitleEscrow,
+      obligationStatus
+    )
 
   const setFormActionNone = useCallback(() => {
-    if (
-      holderTransferringState === FormState.PENDING_CONFIRMATION ||
-      endorseBeneficiaryState === FormState.PENDING_CONFIRMATION ||
-      nominateBeneficiaryState === FormState.PENDING_CONFIRMATION ||
-      rejectTransferOwnerHolderState === FormState.PENDING_CONFIRMATION ||
-      rejectTransferOwnerState === FormState.PENDING_CONFIRMATION ||
-      rejectTransferHolderState === FormState.PENDING_CONFIRMATION ||
-      transferOwnerHoldersState === FormState.PENDING_CONFIRMATION ||
-      destroyTokenState === FormState.PENDING_CONFIRMATION ||
-      restoreTokenState === FormState.PENDING_CONFIRMATION ||
-      returnToIssuerState === FormState.PENDING_CONFIRMATION ||
-      acceptObligationState === FormState.PENDING_CONFIRMATION ||
-      rejectObligationState === FormState.PENDING_CONFIRMATION ||
-      dischargeObligationState === FormState.PENDING_CONFIRMATION
-    )
-      return
+    const isPendingConfirmation = [
+      holderTransferringState,
+      endorseBeneficiaryState,
+      nominateBeneficiaryState,
+      rejectTransferOwnerHolderState,
+      rejectTransferOwnerState,
+      rejectTransferHolderState,
+      transferOwnerHoldersState,
+      destroyTokenState,
+      restoreTokenState,
+      returnToIssuerState,
+      acceptObligationState,
+      rejectObligationState,
+      dischargeObligationState,
+    ].includes(FormState.PENDING_CONFIRMATION)
+    if (isPendingConfirmation) return
     onSetFormAction(AssetManagementActions.None)
   }, [
     holderTransferringState,
@@ -284,10 +355,8 @@ export const AssetManagementForm: FunctionComponent<
       {formAction === AssetManagementActions.None && (
         <ActionSelectionForm
           onSetFormAction={onSetFormAction}
-          tokenRegistryAddress={tokenRegistryAddress}
           beneficiary={beneficiary}
           holder={holder}
-          nominee={nominee}
           account={account}
           canReturnToIssuer={canReturnToIssuer}
           canHandleRestore={canHandleRestore}
@@ -310,20 +379,7 @@ export const AssetManagementForm: FunctionComponent<
           isTitleEscrow={isTitleEscrow}
         />
       )}
-      {(formAction === AssetManagementActions.TransferHolder ||
-        formAction === AssetManagementActions.TransferOwner ||
-        formAction === AssetManagementActions.TransferOwnerHolder ||
-        formAction === AssetManagementActions.EndorseBeneficiary ||
-        formAction === AssetManagementActions.NominateBeneficiary ||
-        formAction === AssetManagementActions.ReturnToIssuer ||
-        formAction === AssetManagementActions.AcceptReturnToIssuer ||
-        formAction === AssetManagementActions.RejectReturnToIssuer ||
-        formAction === AssetManagementActions.RejectTransferOwnerHolder ||
-        formAction === AssetManagementActions.RejectTransferOwner ||
-        formAction === AssetManagementActions.RejectTransferHolder ||
-        formAction === AssetManagementActions.AcceptObligation ||
-        formAction === AssetManagementActions.RejectObligation ||
-        formAction === AssetManagementActions.DischargeObligation) && (
+      {isActionFormAction(formAction) && (
         <ActionForm
           type={formAction}
           beneficiary={beneficiary!}

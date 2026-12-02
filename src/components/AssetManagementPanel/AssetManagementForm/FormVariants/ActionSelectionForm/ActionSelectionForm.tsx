@@ -24,10 +24,8 @@ import {
 interface ActionSelectionFormProps {
   beneficiary?: string
   holder?: string
-  nominee?: string
 
   onSetFormAction: (nextFormAction: AssetManagementActions) => void
-  tokenRegistryAddress: string
   account?: string
   isReturnedToIssuer: boolean
   setShowEndorsementChain: (payload: boolean) => void
@@ -50,6 +48,21 @@ interface ActionSelectionFormProps {
   canRejectObligation?: boolean
   canDischargeObligation?: boolean
   obligationStatus?: number
+}
+
+// Burnt BoE: reject/discharge get their own titles; "taken out of circulation" only for
+// return-to-issuer shred. obligationStatus is undefined for a classic ETR.
+const getBurntOrReturnedLabel = (
+  documentLabel: string,
+  isReturnedToIssuer: boolean,
+  obligationStatus: number | undefined
+): string => {
+  if (isReturnedToIssuer) return `${documentLabel} Returned to Issuer`
+  if (obligationStatus === ObligationDocumentStatus.Rejected)
+    return 'Bill rejected'
+  if (obligationStatus === ObligationDocumentStatus.Discharged)
+    return 'Bill discharged'
+  return `${documentLabel} Taken Out of Circulation`
 }
 
 export const ActionSelectionForm: FunctionComponent<
@@ -162,13 +175,11 @@ export const ActionSelectionForm: FunctionComponent<
       : undefined
 
   // Burnt BoE: reject/discharge get their own titles; "taken out of circulation" only for return-to-issuer shred.
-  const burntOrReturnedLabel = isReturnedToIssuer
-    ? `${documentLabel} Returned to Issuer`
-    : isObligation && obligationStatus === ObligationDocumentStatus.Rejected
-      ? 'Bill rejected'
-      : isObligation && obligationStatus === ObligationDocumentStatus.Discharged
-        ? 'Bill discharged'
-        : `${documentLabel} Taken Out of Circulation`
+  const burntOrReturnedLabel = getBurntOrReturnedLabel(
+    documentLabel,
+    isReturnedToIssuer,
+    isObligation ? obligationStatus : undefined
+  )
 
   const { showOverlay, closeOverlay } = useOverlayContext()
   const handleNoAccess = () => {
@@ -183,7 +194,7 @@ export const ActionSelectionForm: FunctionComponent<
     )
   }
 
-  const handleConnectWallet = async () => {
+  const handleConnectWallet = () => {
     showOverlay(<ConnectToBlockchainModel onClose={closeOverlay} />)
   }
 

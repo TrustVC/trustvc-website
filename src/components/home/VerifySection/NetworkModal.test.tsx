@@ -5,7 +5,6 @@ import NetworkModal from './NetworkModal'
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const defaultProps = {
-  isDarkMode: false,
   fileName: 'document.tt',
   onConfirm: vi.fn(),
   onCancel: vi.fn(),

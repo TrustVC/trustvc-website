@@ -89,72 +89,67 @@ export const useAddressBook = () => {
   )
 
   const importFromCsv = useCallback(
-    (file: File): Promise<{ success: number; failed: number }> => {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = e => {
-          try {
-            const text = e.target?.result as string
-            // Handle both LF and CRLF line endings
-            const lines = text.split(/\r?\n/).filter(line => line.trim())
+    async (file: File): Promise<{ success: number; failed: number }> => {
+      let text: string
+      try {
+        text = await file.text()
+      } catch {
+        throw new Error('Failed to read file')
+      }
 
-            if (lines.length < 2) {
-              reject(new Error('CSV file is empty or has no data rows'))
-              return
+      // Handle both LF and CRLF line endings
+      const lines = text.split(/\r?\n/).filter(line => line.trim())
+
+      if (lines.length < 2) {
+        throw new Error('CSV file is empty or has no data rows')
+      }
+
+      const header = lines[0].toLowerCase().trim()
+      if (!header.includes('name') || !header.includes('address')) {
+        throw new Error(
+          'Invalid CSV format. Header must contain "Name" and "Address" columns.'
+        )
+      }
+
+      try {
+        const headers = lines[0].split(',').map(h => h.trim().toLowerCase())
+        const nameIdx = headers.indexOf('name')
+        const addressIdx = headers.indexOf('address')
+
+        let success = 0
+        let failed = 0
+        // Read fresh from localStorage to avoid stale state
+        const newEntries: AddressBookEntry[] = [...getStoredAddressBook()]
+
+        for (let i = 1; i < lines.length; i++) {
+          const values = lines[i].split(',').map(v => v.trim())
+          const name = values[nameIdx]
+          const address = values[addressIdx]
+
+          // Validate that address is a valid Ethereum address
+          if (name && address && isValidEthereumAddress(address)) {
+            const exists = newEntries.some(
+              e =>
+                e.address.toLowerCase() === address.toLowerCase() &&
+                e.source === 'Local'
+            )
+            if (!exists) {
+              newEntries.push({ name, address, source: 'Local' })
+              success++
+            } else {
+              failed++
             }
-
-            const header = lines[0].toLowerCase().trim()
-            if (!header.includes('name') || !header.includes('address')) {
-              reject(
-                new Error(
-                  'Invalid CSV format. Header must contain "Name" and "Address" columns.'
-                )
-              )
-              return
-            }
-
-            const headers = lines[0].split(',').map(h => h.trim().toLowerCase())
-            const nameIdx = headers.indexOf('name')
-            const addressIdx = headers.indexOf('address')
-
-            let success = 0
-            let failed = 0
-            // Read fresh from localStorage to avoid stale state
-            const newEntries: AddressBookEntry[] = [...getStoredAddressBook()]
-
-            for (let i = 1; i < lines.length; i++) {
-              const values = lines[i].split(',').map(v => v.trim())
-              const name = values[nameIdx]
-              const address = values[addressIdx]
-
-              // Validate that address is a valid Ethereum address
-              if (name && address && isValidEthereumAddress(address)) {
-                const exists = newEntries.some(
-                  e =>
-                    e.address.toLowerCase() === address.toLowerCase() &&
-                    e.source === 'Local'
-                )
-                if (!exists) {
-                  newEntries.push({ name, address, source: 'Local' })
-                  success++
-                } else {
-                  failed++
-                }
-              } else {
-                failed++
-              }
-            }
-
-            setAddressBook(newEntries)
-            saveAddressBook(newEntries)
-            resolve({ success, failed })
-          } catch {
-            reject(new Error('Failed to parse CSV file'))
+          } else {
+            failed++
           }
         }
-        reader.onerror = () => reject(new Error('Failed to read file'))
-        reader.readAsText(file)
-      })
+
+        setAddressBook(newEntries)
+        saveAddressBook(newEntries)
+        return { success, failed }
+      } catch {
+        throw new Error('Failed to parse CSV file')
+      }
     },
     []
   )
@@ -173,24 +168,31 @@ export const useAddressBook = () => {
     }, 100)
   }, [])
 
+  // Returns a Promise so callers can treat it like a remote resolver; the lookup
+  // itself is local and synchronous. Any failure (e.g. a malformed stored entry)
+  // must reject rather than throw, so callers' .catch() handlers still see it.
   const resolveAddress = useCallback(
-    async (
-      address: string
-    ): Promise<{ name: string; source: string } | null> => {
-      // Get selected source from settings dropdown
-      const selectedSource =
-        localStorage.getItem('ADDRESS_BOOK_SOURCE') || 'local'
-      const sourceName = selectedSource === 'local' ? 'Local' : selectedSource
+    (address: string): Promise<{ name: string; source: string } | null> => {
+      try {
+        // Get selected source from settings dropdown
+        const selectedSource =
+          localStorage.getItem('ADDRESS_BOOK_SOURCE') || 'local'
+        const sourceName = selectedSource === 'local' ? 'Local' : selectedSource
 
-      // Only check entries matching the selected source
-      const match = addressBook.find(
-        e =>
-          e.address.toLowerCase() === address.toLowerCase() &&
-          e.source === sourceName
-      )
-      if (match) return { name: match.name, source: match.source }
-
-      return null
+        // Only check entries matching the selected source
+        const match = addressBook.find(
+          e =>
+            e.address.toLowerCase() === address.toLowerCase() &&
+            e.source === sourceName
+        )
+        return Promise.resolve(
+          match ? { name: match.name, source: match.source } : null
+        )
+      } catch (error) {
+        return Promise.reject(
+          error instanceof Error ? error : new Error(String(error))
+        )
+      }
     },
     [addressBook]
   )

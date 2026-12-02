@@ -108,7 +108,7 @@ export const LinkButton = ({
   children,
   isDarkMode,
   isDisabled,
-}: LinkButtonProps) => {
+}: Readonly<LinkButtonProps>) => {
   const disabled = isDisabled || !href
 
   return (

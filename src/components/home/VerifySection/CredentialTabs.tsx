@@ -32,6 +32,12 @@ const CREDENTIAL_CHECKS = [
  * tab therefore shows that credential's identity and checks above the rendered document,
  * while the presentation-level card above reports on the envelope.
  */
+// Spinner while a credential is still verifying, then a tick or a cross.
+const renderStatusIcon = (isLoading: boolean | undefined, isValid: boolean) => {
+  if (isLoading) return <Spinner />
+  return isValid ? <CheckCircle /> : <CrossCircle />
+}
+
 const CredentialTabs: React.FC<CredentialTabsProps> = ({
   presentation,
   fileName,
@@ -71,7 +77,7 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
    * was reachable by Tab and activated by Enter, but could not be moved through — and with
    * the roving tabIndex below, Tab now leaves the strip rather than walking every credential.
    */
-  const onTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const onTabKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     const last = credentials.length - 1
     let next: number
     switch (event.key) {
@@ -110,7 +116,6 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
           className="vr-vc-tablist"
           role="tablist"
           aria-label="Credentials in this presentation"
-          onKeyDown={onTabKeyDown}
         >
           {credentials.map((credential, index) => {
             const isActive = index === selected
@@ -124,6 +129,8 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
                 }}
                 role="tab"
                 aria-selected={isActive}
+                // Arrow / Home / End move between tabs; the focused tab is always one of these.
+                onKeyDown={onTabKeyDown}
                 aria-controls={`credential-panel-${index}`}
                 // Roving tabIndex: the strip is one Tab stop and the arrow keys move
                 // within it, rather than every credential being its own Tab stop.
@@ -132,13 +139,7 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
                 onClick={() => select(index)}
               >
                 <span className="vr-vc-tab-status" aria-hidden="true">
-                  {result?.loading ? (
-                    <Spinner />
-                  ) : result?.isValid ? (
-                    <CheckCircle />
-                  ) : (
-                    <CrossCircle />
-                  )}
+                  {renderStatusIcon(result?.loading, !!result?.isValid)}
                 </span>
                 <span className="vr-vc-tab-label">
                   {getCredentialLabel(credential, index)}
@@ -184,13 +185,7 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
                   data-testid={`credential-check-${type.toLowerCase()}`}
                   data-status={activeResult?.loading ? 'PENDING' : status}
                 >
-                  {activeResult?.loading ? (
-                    <Spinner />
-                  ) : status === 'VALID' ? (
-                    <CheckCircle />
-                  ) : (
-                    <CrossCircle />
-                  )}
+                  {renderStatusIcon(activeResult?.loading, status === 'VALID')}
                   <span className="vr-check-label">{label}</span>
                 </div>
               )
@@ -215,10 +210,10 @@ const CredentialTabs: React.FC<CredentialTabsProps> = ({
           selected panel is rendered above — so the inactive tabs referenced nothing. These
           stand in for them, empty and hidden. Rendering their content instead would mount a
           DocumentRenderer, and therefore an iframe, per credential. */}
-      {credentials.map((_, index) =>
+      {credentials.map((credential, index) =>
         index === selected ? null : (
           <div
-            key={index}
+            key={credential?.id ?? index}
             id={`credential-panel-${index}`}
             role="tabpanel"
             aria-labelledby={`credential-tab-${index}`}

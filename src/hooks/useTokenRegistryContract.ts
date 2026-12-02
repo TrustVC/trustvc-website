@@ -9,6 +9,22 @@ import { TokenRegistryVersions } from '../constants'
 const { TradeTrustToken__factory, TrustVCToken__factory } = v5Contracts
 const { TradeTrustToken__factory: TradeTrustToken__factoryV4 } = v4Contracts
 
+// BoE uses the obligation registry; classic ETR picks the V4 or V5 token registry.
+const connectTokenRegistry = (
+  address: string,
+  provider: providers.Provider | Signer,
+  isObligation: boolean,
+  tokenRegistryVersion: unknown
+) => {
+  if (isObligation) {
+    return TrustVCToken__factory.connect(address, provider as any)
+  }
+  if (tokenRegistryVersion === TokenRegistryVersions.V4) {
+    return TradeTrustToken__factoryV4.connect(address, provider)
+  }
+  return TradeTrustToken__factory.connect(address, provider)
+}
+
 export const useTokenRegistryContract = (
   address?: string,
   provider?: providers.Provider | Signer
@@ -22,11 +38,12 @@ export const useTokenRegistryContract = (
   useEffect(() => {
     if (!address || !provider || !tokenRegistryVersion) return
 
-    const instance = isObligation
-      ? TrustVCToken__factory.connect(address, provider as any)
-      : tokenRegistryVersion === TokenRegistryVersions.V4
-        ? TradeTrustToken__factoryV4.connect(address, provider)
-        : TradeTrustToken__factory.connect(address, provider)
+    const instance = connectTokenRegistry(
+      address,
+      provider,
+      isObligation,
+      tokenRegistryVersion
+    )
     setTokenRegistry(instance as TradeTrustToken)
     return () => {
       setTokenRegistry(undefined)

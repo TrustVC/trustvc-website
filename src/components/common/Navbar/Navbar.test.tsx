@@ -27,7 +27,7 @@ describe('Navbar Component', () => {
     )
 
     // Logo should be present
-    const logos = screen.getAllByRole('link', { name: '' })
+    const logos = screen.getAllByRole('link', { name: 'TrustVC home' })
     expect(logos.length).toBeGreaterThan(0)
   })
 

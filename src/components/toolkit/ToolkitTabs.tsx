@@ -41,7 +41,11 @@ type ToolkitTabsProps = {
   isDarkMode: boolean
 }
 
-const ToolkitTabs = ({ active, onChange, isDarkMode }: ToolkitTabsProps) => (
+const ToolkitTabs = ({
+  active,
+  onChange,
+  isDarkMode,
+}: Readonly<ToolkitTabsProps>) => (
   <div className="flex w-full justify-center">
     <div
       className="flex w-fit max-w-full flex-wrap sm:flex-nowrap items-end justify-center gap-1"

@@ -13,6 +13,10 @@ interface SelectFieldProps {
   onBlur?: () => void
 }
 
+// Class names stay whole (not built from parts) so the CSS build can find them.
+const themed = (isDarkMode: boolean, dark: string, light: string) =>
+  isDarkMode ? dark : light
+
 const SelectField = ({
   isDarkMode,
   id,
@@ -21,7 +25,7 @@ const SelectField = ({
   onChange,
   error,
   onBlur,
-}: SelectFieldProps) => {
+}: Readonly<SelectFieldProps>) => {
   const options: { value: EnquiryType; label: string }[] = [
     { value: '', label: 'Select an option.' },
     { value: 'General_Enquiry', label: 'General Enquiry' },
@@ -43,12 +47,16 @@ const SelectField = ({
   const selectedTextClassName = clsx(
     'select-field-value',
     selected.value === ''
-      ? isDarkMode
-        ? 'select-field-value--placeholder-dark'
-        : 'select-field-value--placeholder-light'
-      : isDarkMode
-        ? 'select-field-value--selected-dark'
-        : 'select-field-value--selected-light'
+      ? themed(
+          isDarkMode,
+          'select-field-value--placeholder-dark',
+          'select-field-value--placeholder-light'
+        )
+      : themed(
+          isDarkMode,
+          'select-field-value--selected-dark',
+          'select-field-value--selected-light'
+        )
   )
 
   const menuClassName = clsx(
@@ -118,7 +126,11 @@ const SelectField = ({
         <button
           type="button"
           id={id}
+          // A select-only combobox: it opens a listbox of options. As a combobox it
+          // can carry aria-invalid, which a plain button role does not support.
+          role="combobox"
           aria-haspopup="listbox"
+          aria-controls={`${id}-listbox`}
           aria-expanded={isOpen}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
@@ -146,7 +158,12 @@ const SelectField = ({
         </button>
 
         {isOpen && (
-          <div className={menuClassName} role="listbox" aria-labelledby={id}>
+          <div
+            id={`${id}-listbox`}
+            className={menuClassName}
+            role="listbox"
+            aria-labelledby={id}
+          >
             {optionItems.map((option, index) => (
               <button
                 key={option.value}
@@ -162,12 +179,16 @@ const SelectField = ({
                 className={clsx(
                   'select-field-option',
                   value === option.value
-                    ? isDarkMode
-                      ? 'select-field-option--selected-dark'
-                      : 'select-field-option--selected-light'
-                    : isDarkMode
-                      ? 'select-field-option--dark'
-                      : 'select-field-option--light'
+                    ? themed(
+                        isDarkMode,
+                        'select-field-option--selected-dark',
+                        'select-field-option--selected-light'
+                      )
+                    : themed(
+                        isDarkMode,
+                        'select-field-option--dark',
+                        'select-field-option--light'
+                      )
                 )}
               >
                 {option.label}

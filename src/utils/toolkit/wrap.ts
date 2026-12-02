@@ -91,7 +91,8 @@ export const formatDiagnoseError = (error: DiagnoseError): string =>
 export const formatDiagnoseMessage = (errors: DiagnoseError[]): string =>
   ['Document is not valid:', ...errors.map(formatDiagnoseError)].join('\n')
 
-export const wrapRawDocument = async (document: unknown): Promise<unknown> => {
+// Both wrappers return Promises, so this returns theirs rather than awaiting.
+export const wrapRawDocument = (document: unknown): Promise<unknown> => {
   // TrustVC wrapOADocument rejects v3. Use tradetrust already installed
   // through @trustvc/trustvc — do not add it as a website dependency.
   if (isRawV3Document(document)) {

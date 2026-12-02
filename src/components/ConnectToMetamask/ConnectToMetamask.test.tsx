@@ -556,32 +556,4 @@ describe('ConnectToMetamaskModelComponent', () => {
       }).not.toThrow()
     })
   })
-
-  describe('Props Handling', () => {
-    it('handles showNetworkSection prop', () => {
-      render(
-        <ConnectToMetamaskModelComponent
-          showOnNewConnectWarningMessage={false}
-          showNetworkSection={true}
-        />
-      )
-
-      // Component should render without errors
-      expect(screen.getByTestId('connectToMetamask')).toBeInTheDocument()
-    })
-
-    it('handles nextStep prop', () => {
-      const nextStep = <div data-testid="next-step">Next Step Content</div>
-
-      render(
-        <ConnectToMetamaskModelComponent
-          showOnNewConnectWarningMessage={false}
-          nextStep={nextStep}
-        />
-      )
-
-      // Component should render without errors
-      expect(screen.getByTestId('connectToMetamask')).toBeInTheDocument()
-    })
-  })
 })

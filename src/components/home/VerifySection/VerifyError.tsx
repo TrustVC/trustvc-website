@@ -3,6 +3,7 @@ import { MESSAGES, TYPES, type VerifyErrorType } from './verifyErrorUtils'
 
 const ErrorDocumentIcon: React.FC = () => (
   <svg
+    aria-hidden="true"
     width="115"
     height="145"
     viewBox="0 0 115 145"
@@ -18,6 +19,7 @@ const ErrorDocumentIcon: React.FC = () => (
 
 const ErrorCircleIcon: React.FC = () => (
   <svg
+    aria-hidden="true"
     width="24"
     height="24"
     viewBox="0 0 24 24"

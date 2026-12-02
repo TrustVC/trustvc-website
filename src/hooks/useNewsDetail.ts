@@ -12,13 +12,38 @@ import type { NewsArticle, NewsDetailHookResult } from '../types/news'
 const safeFormatDate = (dateStr?: string, fallback = 'Recent'): string => {
   if (!dateStr) return fallback
   const d = new Date(dateStr)
-  return isNaN(d.getTime()) ? fallback : format(d, 'MMMM d, yyyy')
+  return Number.isNaN(d.getTime()) ? fallback : format(d, 'MMMM d, yyyy')
 }
 
 const getReadTimeText = (body?: NewsArticle['body']) => {
   const words = getBodyText(body).split(/\s+/).filter(Boolean).length
   const minutes = Math.max(1, Math.ceil(words / 200))
   return `${minutes} min read`
+}
+
+type MaybeArticle = NewsArticle | null | undefined
+
+// The article, flagged as featured when it is the latest featured article.
+const markFeatured = (
+  data: MaybeArticle,
+  latestFeatured: MaybeArticle
+): NewsArticle | null => {
+  if (!data) return null
+  const featuredSlug = latestFeatured?.slug?.current
+  const isFeaturedBySlug = Boolean(
+    data.slug?.current && featuredSlug && data.slug.current === featuredSlug
+  )
+  return { ...data, featured: isFeaturedBySlug }
+}
+
+// The article listed after this one, or null when it is last or not listed.
+const findNextArticle = (
+  data: MaybeArticle,
+  list: NewsArticle[] | null | undefined
+): NewsArticle | null => {
+  if (!data?.slug?.current || !Array.isArray(list) || !list.length) return null
+  const idx = list.findIndex(a => a.slug?.current === data.slug?.current)
+  return idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null
 }
 
 export const useNewsDetail = (slug?: string): NewsDetailHookResult => {
@@ -52,26 +77,8 @@ export const useNewsDetail = (slug?: string): NewsDetailHookResult => {
 
         if (!isActive) return
 
-        const featuredSlug = latestFeatured?.slug?.current
-        const isFeaturedBySlug = Boolean(
-          data?.slug?.current &&
-          featuredSlug &&
-          data.slug.current === featuredSlug
-        )
-        setArticle(data ? { ...data, featured: isFeaturedBySlug } : null)
-
-        if (data?.slug?.current && Array.isArray(list) && list.length) {
-          const idx = list.findIndex(
-            a => a.slug?.current === data.slug?.current
-          )
-          if (idx >= 0 && idx < list.length - 1) {
-            setNextArticle(list[idx + 1])
-          } else {
-            setNextArticle(null)
-          }
-        } else {
-          setNextArticle(null)
-        }
+        setArticle(markFeatured(data, latestFeatured))
+        setNextArticle(findNextArticle(data, list))
       } catch (err) {
         if (isActive) {
           setArticle(null)
@@ -85,7 +92,7 @@ export const useNewsDetail = (slug?: string): NewsDetailHookResult => {
       }
     }
 
-    load()
+    void load()
 
     return () => {
       isActive = false

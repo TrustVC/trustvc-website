@@ -49,6 +49,6 @@ function randomBytes(size, cb) {
   return bytes
 }
 
-const impl = cryptoApi && cryptoApi.getRandomValues ? randomBytes : oldBrowser
+const impl = cryptoApi?.getRandomValues ? randomBytes : oldBrowser
 
 export default impl

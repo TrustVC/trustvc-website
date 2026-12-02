@@ -345,7 +345,7 @@ export const trackDocumentVerified = (
  * file could not be parsed as JSON.
  */
 export const trackDocumentVerifyError = (
-  doc: unknown | undefined,
+  doc: unknown,
   errorCode: string
 ): void => {
   try {

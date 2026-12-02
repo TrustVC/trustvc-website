@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react'
+import React, {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  ReactNode,
+} from 'react'
 
 export type TokenRegistryVersion = 'V4' | 'V5' | null
 
@@ -32,21 +38,25 @@ export const DocumentProvider: React.FC<{ children: ReactNode }> = ({
   >(null)
   const [isObligation, setIsObligation] = useState(false)
 
+  // State setters are stable, so the value changes only when the state does.
+  const value = useMemo(
+    () => ({
+      keyId,
+      setKeyId,
+      tokenRegistryVersion,
+      setTokenRegistryVersion,
+      tokenId,
+      setTokenId,
+      tokenRegistryAddress,
+      setTokenRegistryAddress,
+      isObligation,
+      setIsObligation,
+    }),
+    [keyId, tokenRegistryVersion, tokenId, tokenRegistryAddress, isObligation]
+  )
+
   return (
-    <DocumentContext.Provider
-      value={{
-        keyId,
-        setKeyId,
-        tokenRegistryVersion,
-        setTokenRegistryVersion,
-        tokenId,
-        setTokenId,
-        tokenRegistryAddress,
-        setTokenRegistryAddress,
-        isObligation,
-        setIsObligation,
-      }}
-    >
+    <DocumentContext.Provider value={value}>
       {children}
     </DocumentContext.Provider>
   )

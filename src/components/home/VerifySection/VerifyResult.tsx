@@ -9,6 +9,7 @@ import { CheckCircle, CrossCircle, InfoMsgIcon } from '../../common/Icons'
 import {
   DocumentAttachment,
   isVerifiablePresentation,
+  getRpcUrl,
 } from '../../../utils/helper'
 import { getMagicLinkIconSrc } from '../../../utils/magicWallet'
 import Connected from '../../ConnectToBlockchain/Connected'
@@ -25,7 +26,6 @@ import {
   setPaymasterAddress as savePaymasterAddress,
   removePaymasterAddress as clearPaymasterAddress,
 } from '../../../gasless/paymasterStorage'
-import { getRpcUrl } from '../../../utils/helper'
 import { isAddress, createPublicClient, http } from 'viem'
 import InfoIcon from '../../../../src/components/icons/info'
 import { toChainId } from '../../../utils/chain-utils'
@@ -42,8 +42,6 @@ interface VerifyResultProps {
   isExpired?: boolean
   tokenRegistryAddress?: string
   tags?: string[]
-  owner?: { name?: string; address?: string }
-  holder?: { name?: string; address?: string }
   rawDocument?: unknown
   invalidAttachments?: DocumentAttachment[]
   getGroupStatus: (_type: string) => 'VALID' | 'INVALID'
@@ -51,7 +49,6 @@ interface VerifyResultProps {
   onViewNftRegistry?: () => void
   onViewEndorsementChain?: () => void
   refreshEndorsementChain?: () => void
-  onConnectWallet?: () => void
 }
 
 const VERIFICATION_CHECKS = [
@@ -75,6 +72,102 @@ const PRESENTATION_CHECKS = [
     label: 'Presentation has not been tampered with',
   },
 ]
+
+type GaslessStatus = 'idle' | 'checking' | 'success' | 'error'
+
+// Shown only for an EIP-7702 delegated wallet: the success notice, or the paymaster prompt.
+const renderGaslessBanner = ({
+  gaslessStatus,
+  gaslessError,
+  paymasterAddress,
+  onPaymasterChange,
+}: {
+  gaslessStatus: GaslessStatus
+  gaslessError: string
+  paymasterAddress: string
+  onPaymasterChange: (value: string) => void
+}) => {
+  if (gaslessStatus === 'success') {
+    return (
+      <div className="check-gasless-content-success">
+        <div className="check-gasless-content-success-frame">
+          <CheckCircle />
+          <span className="check-gasless-content-success-text">
+            This wallet has Pay-on-Behalf enabled. Transaction fees are covered
+            for you, so you&apos;ll see a Signature Request instead of a
+            Transaction Request when confirming.
+          </span>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="check-gasless-card">
+      <div className="check-gasless-frame">
+        <div className="check-gasless-content">
+          <InfoMsgIcon />
+          <div className="check-gasless-text">
+            <span className="gasless-text">
+              We have detected that you have the pay-on-behalf feature. To
+              enable it, please enter your paymaster address:
+            </span>
+            <div className="gasless-address-input">
+              <input
+                id="gasless-paymaster-address"
+                className="gasless-address-input-field"
+                type="text"
+                aria-label="Paymaster address"
+                aria-invalid={gaslessStatus === 'error'}
+                aria-describedby={
+                  gaslessStatus === 'error'
+                    ? 'gasless-paymaster-error'
+                    : undefined
+                }
+                placeholder="Enter your paymaster address"
+                value={paymasterAddress}
+                onChange={e => onPaymasterChange(e.target.value)}
+                disabled={gaslessStatus === 'checking'}
+              />
+              {gaslessStatus === 'error' && (
+                <div
+                  id="gasless-paymaster-error"
+                  className="gasless-error-frame"
+                  role="alert"
+                >
+                  <div className="gasless-guidance-frame">
+                    <InfoIcon fontSize={13.5} fill="#B83152" />
+                    <span className="gasless-error-text">{gaslessError}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const PRIMARY_TAGS = new Set(['Transferable', 'Negotiable', 'Obligation'])
+
+const getTagClassName = (tag: string) => {
+  if (PRIMARY_TAGS.has(tag)) return 'vr-tag--primary'
+  // Lavender marks the envelope itself. The credential count stays blue because it
+  // refers to what is INSIDE, tying it to the blue version tag each credential
+  // carries on its tab below.
+  return tag.startsWith('W3C VP') ? 'vr-tag--presentation' : 'vr-tag--secondary'
+}
+
+// Wallet icon for the connected-wallet badge, or null when no wallet is connected.
+const getConnectedWalletIcon = (
+  providerType: SIGNER_TYPE,
+  account: string | undefined
+): string | null => {
+  if (!account) return null
+  if (providerType === SIGNER_TYPE.MAGIC) return getMagicLinkIconSrc()
+  if (providerType === SIGNER_TYPE.METAMASK) return '/images/wallet.png'
+  return null
+}
 
 const VerifyResult: React.FC<VerifyResultProps> = ({
   fileName,
@@ -144,7 +237,7 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
       return
     }
     let cancelled = false
-    checkEIP7702Delegation(account, rpcUrl).then(result => {
+    void checkEIP7702Delegation(account, rpcUrl).then(result => {
       if (!cancelled) setIsDelegated(result)
     })
     return () => {
@@ -274,8 +367,9 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
     width: 0,
   })
 
-  const handleInfoMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
+  // Shared by hover and keyboard focus: position the tooltip under the info button.
+  const showInfoTooltip = (button: HTMLButtonElement) => {
+    const rect = button.getBoundingClientRect()
     const tooltipWidth = 280
     const padding = 8
 
@@ -300,28 +394,43 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
     setIsTooltipVisible(true)
   }
 
-  const handleInfoFocus = (e: React.FocusEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    const tooltipWidth = 280
-    const padding = 8
+  const handleInfoMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) =>
+    showInfoTooltip(e.currentTarget)
 
-    let left = rect.left - tooltipWidth + rect.width
+  const handleInfoFocus = (e: React.FocusEvent<HTMLButtonElement>) =>
+    showInfoTooltip(e.currentTarget)
 
-    if (left < padding) {
-      left = padding
+  const handlePaymasterChange = (val: string) => {
+    setPaymasterAddress(val)
+    const trimmed = val.trim()
+    if (isAddress(trimmed, { strict: false })) {
+      checkGasless(trimmed)
+    } else if (trimmed.length > 0) {
+      setGaslessStatus('error')
+      setGaslessError('Invalid Paymaster Address')
+    } else {
+      setGaslessStatus('idle')
+      setGaslessError('')
     }
-
-    if (left + tooltipWidth > window.innerWidth - padding) {
-      left = window.innerWidth - tooltipWidth - padding
-    }
-
-    setTooltipPosition({
-      top: rect.bottom + 8,
-      left,
-      width: tooltipWidth,
-    })
-    setIsTooltipVisible(true)
   }
+
+  const connectedWalletIcon = getConnectedWalletIcon(providerType, account)
+
+  const renderDocument = () =>
+    isPresentation ? (
+      <CredentialTabs
+        presentation={rawDocument}
+        fileName={fileName}
+        invalidAttachments={invalidAttachments}
+      />
+    ) : (
+      <DocumentRenderer
+        rawDocument={rawDocument}
+        fileName={fileName}
+        invalidAttachments={invalidAttachments}
+      />
+    )
+
   return (
     <div className="vr-container" data-testid="verify-result">
       {/* ── Network info card ── */}
@@ -336,6 +445,7 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
                 <span className="vr-network-value">{networkName}</span>
                 <span className="vr-network-sep">
                   <svg
+                    aria-hidden="true"
                     width="8"
                     height="32"
                     viewBox="0 0 8 32"
@@ -369,6 +479,7 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
                 aria-label="Network info"
               >
                 <svg
+                  aria-hidden="true"
                   width="24"
                   height="24"
                   viewBox="0 0 24 24"
@@ -387,18 +498,12 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
           <div className="vr-network-frame">
             <div className="vr-empty-placeholder" />
             <div className="vr-network-padded-frame ">
-              {(providerType === SIGNER_TYPE.METAMASK ||
-                providerType === SIGNER_TYPE.MAGIC) &&
-                account && (
-                  <Connected
-                    imgSrc={
-                      providerType === SIGNER_TYPE.MAGIC
-                        ? getMagicLinkIconSrc()
-                        : '/images/wallet.png'
-                    }
-                    openConnectToBlockchainModel={true}
-                  />
-                )}
+              {connectedWalletIcon && (
+                <Connected
+                  imgSrc={connectedWalletIcon}
+                  openConnectToBlockchainModel={true}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -411,77 +516,13 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
           className="vr-card-header"
           style={!isDelegated ? { justifyContent: 'flex-end' } : undefined}
         >
-          {isDelegated && gaslessStatus === 'success' ? (
-            <div className="check-gasless-content-success">
-              <div className="check-gasless-content-success-frame">
-                <CheckCircle />
-                <span className="check-gasless-content-success-text">
-                  This wallet has Pay-on-Behalf enabled. Transaction fees are
-                  covered for you, so you&apos;ll see a Signature Request
-                  instead of a Transaction Request when confirming.
-                </span>
-              </div>
-            </div>
-          ) : isDelegated ? (
-            <div className="check-gasless-card">
-              <div className="check-gasless-frame">
-                <div className="check-gasless-content">
-                  <InfoMsgIcon />
-                  <div className="check-gasless-text">
-                    <span className="gasless-text">
-                      We have detected that you have the pay-on-behalf feature.
-                      To enable it, please enter your paymaster address:
-                    </span>
-                    <div className="gasless-address-input">
-                      <input
-                        id="gasless-paymaster-address"
-                        className="gasless-address-input-field"
-                        type="text"
-                        aria-label="Paymaster address"
-                        aria-invalid={gaslessStatus === 'error'}
-                        aria-describedby={
-                          gaslessStatus === 'error'
-                            ? 'gasless-paymaster-error'
-                            : undefined
-                        }
-                        placeholder="Enter your paymaster address"
-                        value={paymasterAddress}
-                        onChange={e => {
-                          const val = e.target.value
-                          setPaymasterAddress(val)
-                          const trimmed = val.trim()
-                          if (isAddress(trimmed, { strict: false })) {
-                            checkGasless(trimmed)
-                          } else if (trimmed.length > 0) {
-                            setGaslessStatus('error')
-                            setGaslessError('Invalid Paymaster Address')
-                          } else {
-                            setGaslessStatus('idle')
-                            setGaslessError('')
-                          }
-                        }}
-                        disabled={gaslessStatus === 'checking'}
-                      />
-                      {gaslessStatus === 'error' && (
-                        <div
-                          id="gasless-paymaster-error"
-                          className="gasless-error-frame"
-                          role="alert"
-                        >
-                          <div className="gasless-guidance-frame">
-                            <InfoIcon fontSize={13.5} fill="#B83152" />
-                            <span className="gasless-error-text">
-                              {gaslessError}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : null}
+          {isDelegated &&
+            renderGaslessBanner({
+              gaslessStatus,
+              gaslessError,
+              paymasterAddress,
+              onPaymasterChange: handlePaymasterChange,
+            })}
           <button
             type="button"
             className="vr-upload-btn"
@@ -505,21 +546,7 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
             {tags && tags.length > 0 && (
               <div className="vr-issue-tags">
                 {tags.map(tag => (
-                  <div
-                    key={tag}
-                    className={`vr-tag ${
-                      tag === 'Transferable' ||
-                      tag === 'Negotiable' ||
-                      tag === 'Obligation'
-                        ? 'vr-tag--primary'
-                        : // Lavender marks the envelope itself. The credential count stays
-                          // blue because it refers to what is INSIDE, tying it to the blue
-                          // version tag each credential carries on its tab below.
-                          tag.startsWith('W3C VP')
-                          ? 'vr-tag--presentation'
-                          : 'vr-tag--secondary'
-                    }`}
-                  >
+                  <div key={tag} className={`vr-tag ${getTagClassName(tag)}`}>
                     <span className="vr-tag-text">{tag}</span>
                   </div>
                 ))}
@@ -603,7 +630,6 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
             isMagicDemo={false}
             isTransferableDocument={false}
             isExpired={!!isExpired}
-            isSampleDocument={false}
           />
         )}
 
@@ -620,7 +646,6 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
             }}
             refreshEndorsementChain={refreshEndorsementChain}
             isTransferableDocument={isTransferable}
-            isSampleDocument={false}
             isExpired={isExpired}
           />
         )}
@@ -641,7 +666,6 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
             }}
             refreshEndorsementChain={refreshEndorsementChain}
             isTransferableDocument={true}
-            isSampleDocument={false}
             isExpired={isExpired}
           />
         )}
@@ -657,21 +681,7 @@ const VerifyResult: React.FC<VerifyResultProps> = ({
 
       {/* Template Renderer. A presentation is a bundle with no single document to
           render, so each embedded credential gets its own tab. */}
-      {rawDocument ? (
-        isPresentation ? (
-          <CredentialTabs
-            presentation={rawDocument}
-            fileName={fileName}
-            invalidAttachments={invalidAttachments}
-          />
-        ) : (
-          <DocumentRenderer
-            rawDocument={rawDocument}
-            fileName={fileName}
-            invalidAttachments={invalidAttachments}
-          />
-        )
-      ) : null}
+      {rawDocument ? renderDocument() : null}
 
       {/* Tooltip */}
       <NetworkTooltip isVisible={isTooltipVisible} position={tooltipPosition} />

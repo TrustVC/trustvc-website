@@ -17,7 +17,6 @@ const WALLET_TYPE_NAME: Partial<Record<SIGNER_TYPE, string>> = {
 interface ConnectToBlockchainProps {
   onClose: () => void
   nextStep?: React.ReactNode
-  showNetworkSection?: boolean
 }
 
 interface ConnectToBlockchainHeaderProps {
@@ -43,7 +42,7 @@ const ConnectToBlockchainHeaderItem = ({
   isConnected,
   onClick,
   ...props
-}: ConnectToBlockchainHeaderItemProps) => {
+}: Readonly<ConnectToBlockchainHeaderItemProps>) => {
   return (
     <button
       type="button"
@@ -71,7 +70,7 @@ const ConnectToBlockchainHeaderItem = ({
 const ConnectToBlockchainHeader = ({
   selectedWalletType,
   setSelectedWalletType,
-}: ConnectToBlockchainHeaderProps) => {
+}: Readonly<ConnectToBlockchainHeaderProps>) => {
   const { providerType, account } = useProviderContext()
   const magicIconSrc = getMagicLinkIconSrc()
   const WalletConnectMethods = [
@@ -81,7 +80,7 @@ const ConnectToBlockchainHeader = ({
       walletIcon: (
         <img src="/images/wallet.png" alt="Metamask" className="w-6 h-6" />
       ),
-      isSelected: !!(selectedWalletType === SIGNER_TYPE.METAMASK),
+      isSelected: selectedWalletType === SIGNER_TYPE.METAMASK,
       isConnected: !!(providerType === SIGNER_TYPE.METAMASK && account),
       onClick: () => setSelectedWalletType(SIGNER_TYPE.METAMASK),
     },
@@ -91,7 +90,7 @@ const ConnectToBlockchainHeader = ({
       walletIcon: (
         <img src={magicIconSrc} alt="MagicLink" className="w-6 h-6" />
       ),
-      isSelected: !!(selectedWalletType === SIGNER_TYPE.MAGIC),
+      isSelected: selectedWalletType === SIGNER_TYPE.MAGIC,
       isConnected: !!(providerType === SIGNER_TYPE.MAGIC && account),
       onClick: () => setSelectedWalletType(SIGNER_TYPE.MAGIC),
     },
@@ -118,7 +117,6 @@ const ConnectToBlockchainHeader = ({
 const ConnectToBlockchainModel: React.FC<ConnectToBlockchainProps> = ({
   onClose,
   nextStep,
-  showNetworkSection,
 }) => {
   const { providerType, account } = useProviderContext()
   const [selectedWalletType, setSelectedWalletType] = useState<SIGNER_TYPE>(
@@ -128,11 +126,7 @@ const ConnectToBlockchainModel: React.FC<ConnectToBlockchainProps> = ({
   )
 
   const handleContinue = () => {
-    if (!nextStep) {
-      onClose()
-      return
-    }
-    // switch to network section modal if showNetworkSection is true
+    if (!nextStep) onClose()
   }
 
   return (
@@ -157,8 +151,6 @@ const ConnectToBlockchainModel: React.FC<ConnectToBlockchainProps> = ({
                 {selectedWalletType === SIGNER_TYPE.METAMASK && (
                   <ConnectToMetamaskModelComponent
                     showOnNewConnectWarningMessage
-                    nextStep={nextStep}
-                    showNetworkSection={showNetworkSection}
                     handleContinue={handleContinue}
                   />
                 )}

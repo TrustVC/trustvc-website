@@ -18,15 +18,13 @@ import { Button, ButtonSize } from '../common/Button'
 
 export interface ConnectToMetamaskModelProps {
   showOnNewConnectWarningMessage: boolean
-  nextStep?: React.ReactNode
-  showNetworkSection?: boolean
   handleContinue?: () => void
 }
 
 export const ConnectToMetamaskModelComponent = ({
   showOnNewConnectWarningMessage = false,
   handleContinue,
-}: ConnectToMetamaskModelProps) => {
+}: Readonly<ConnectToMetamaskModelProps>) => {
   const { providerType, account, disconnectWallet } = useProviderContext()
 
   const handleDisconnect = async () => {
