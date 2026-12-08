@@ -10,6 +10,7 @@ import {
   formatFileSize,
   getFileExtension,
   isValidAttachmentData,
+  toSafeHttpUrl,
 } from './helper'
 
 // Mock @trustvc/trustvc
@@ -513,5 +514,30 @@ describe('isValidAttachmentData', () => {
   it('returns true for non-PDF mime types with valid base64', () => {
     const validBase64 = btoa('some image data here')
     expect(isValidAttachmentData(validBase64, 'image/png')).toBe(true)
+  })
+})
+
+describe('toSafeHttpUrl', () => {
+  it('returns http(s) URLs', () => {
+    expect(toSafeHttpUrl('https://renderer.example.com/a?b=1')).toBe(
+      'https://renderer.example.com/a?b=1'
+    )
+    expect(toSafeHttpUrl('http://localhost:3000/')).toBe(
+      'http://localhost:3000/'
+    )
+  })
+
+  it('rejects script, data and other schemes', () => {
+    expect(toSafeHttpUrl('javascript:alert(1)')).toBeUndefined()
+    expect(toSafeHttpUrl(' JavaScript:alert(1)')).toBeUndefined()
+    expect(toSafeHttpUrl('data:text/html,<script>1</script>')).toBeUndefined()
+    expect(toSafeHttpUrl('ftp://example.com')).toBeUndefined()
+  })
+
+  it('rejects unparseable and non-string values', () => {
+    expect(toSafeHttpUrl('not a url')).toBeUndefined()
+    expect(toSafeHttpUrl('')).toBeUndefined()
+    expect(toSafeHttpUrl(undefined)).toBeUndefined()
+    expect(toSafeHttpUrl({ url: 'https://x.io' })).toBeUndefined()
   })
 })

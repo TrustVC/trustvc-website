@@ -219,6 +219,26 @@ describe('DocumentRenderer — inline template', () => {
     expect(frame).toHaveBeenCalledWith({ type: 'PRINT' })
   })
 
+  it('shows a non-http(s) template source as text, never as a link', () => {
+    const scriptUrl = 'javascript:alert(document.domain)'
+    vi.mocked(helperModule.getTemplateSourceUrl).mockReturnValue(scriptUrl)
+    render(
+      <DocumentRenderer rawDocument={legacyDocument} fileName="legacy.json" />
+    )
+    act(() => {
+      lastFrameProps().dispatch({
+        type: 'UPDATE_TEMPLATES',
+        payload: [
+          { id: 'bol', label: 'Bill of Lading', type: 'custom-template' },
+        ],
+      })
+    })
+    expect(screen.getByTestId('rendered-view')).toHaveTextContent(
+      `BILL OF LADING rendered from ${scriptUrl}`
+    )
+    expect(screen.queryByRole('link', { name: scriptUrl })).toBeNull()
+  })
+
   it('renders the inline template instead of the FrameConnector', async () => {
     render(
       <DocumentRenderer rawDocument={inlineDocument} fileName="inline.json" />
@@ -302,5 +322,70 @@ describe('DocumentRenderer — inline template', () => {
     fireEvent.click(documentTab)
     expect(screen.queryByText('doc.pdf')).toBeNull()
     expect(documentTab.getAttribute('aria-selected')).toBe('true')
+  })
+  describe('attachment downloads', () => {
+    let blobs: Blob[]
+    beforeEach(() => {
+      blobs = []
+      vi.spyOn(URL, 'createObjectURL').mockImplementation(blob => {
+        blobs.push(blob as Blob)
+        return `blob:test/${blobs.length}`
+      })
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    })
+
+    const readBlob = (blob: Blob) =>
+      new Promise<string>(resolve => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result as string)
+        reader.readAsText(blob)
+      })
+
+    const openAttachments = async () => {
+      render(
+        <DocumentRenderer rawDocument={inlineDocument} fileName="inline.json" />
+      )
+      await screen.findByRole('tab', { name: 'BILL OF LADING' })
+      fireEvent.click(screen.getByRole('tab', { name: /Attachments/ }))
+    }
+
+    it('serves attachments from object URLs, not data: URLs', async () => {
+      vi.mocked(helperModule.getAttachments).mockReturnValue([
+        {
+          filename: 'doc.pdf',
+          data: btoa('%PDF-1.4'),
+          type: 'application/pdf',
+        },
+      ])
+      await openAttachments()
+      const link = screen.getByLabelText('Download doc.pdf')
+      expect(link.getAttribute('href')).toBe('blob:test/1')
+      expect(link.getAttribute('download')).toBe('doc.pdf')
+      expect(blobs[0].type).toBe('application/pdf')
+      expect(await readBlob(blobs[0])).toBe('%PDF-1.4')
+    })
+
+    it('downgrades an unlisted MIME type to octet-stream', async () => {
+      vi.mocked(helperModule.getAttachments).mockReturnValue([
+        {
+          filename: 'x.html',
+          data: btoa('<script>1</script>'),
+          type: 'text/html',
+        },
+      ])
+      await openAttachments()
+      expect(blobs[0].type).toBe('application/octet-stream')
+    })
+
+    it('disables the download when the data is not valid base64', async () => {
+      vi.mocked(helperModule.getAttachments).mockReturnValue([
+        { filename: 'bad.pdf', data: '"><script>', type: 'application/pdf' },
+      ])
+      await openAttachments()
+      expect(
+        screen.getByLabelText('Download unavailable for bad.pdf')
+      ).toBeTruthy()
+      expect(URL.createObjectURL).not.toHaveBeenCalled()
+    })
   })
 })
