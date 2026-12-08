@@ -47,3 +47,11 @@ const storage: Storage = {
 }
 
 globalThis.localStorage = storage
+
+// jsdom implements neither; components that serve Blobs (attachment downloads) need both.
+if (typeof URL.createObjectURL !== 'function') {
+  URL.createObjectURL = () => 'blob:jsdom'
+}
+if (typeof URL.revokeObjectURL !== 'function') {
+  URL.revokeObjectURL = () => {}
+}

@@ -117,6 +117,23 @@ export const getTemplateSourceUrl = (rawDocument: any): string | undefined => {
   return undefined
 }
 
+/**
+ * Returns the URL normalised by the URL parser when it is http(s), otherwise undefined.
+ * Template URLs come from the (untrusted) document, so a `javascript:` or `data:` URL must
+ * never reach an href.
+ */
+export const toSafeHttpUrl = (value: unknown): string | undefined => {
+  if (typeof value !== 'string') return undefined
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:'
+      ? url.href
+      : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export const getOpenAttestationData = (rawDocument: any): any => {
   if (vc.isSignedDocument(rawDocument) || vc.isRawDocument(rawDocument)) {
     return rawDocument

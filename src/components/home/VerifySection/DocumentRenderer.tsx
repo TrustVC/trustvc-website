@@ -14,6 +14,7 @@ import InlineTemplateRenderer, {
 import {
   hasInlineTemplate,
   getTemplateSourceUrl,
+  toSafeHttpUrl,
   getOpenAttestationData,
   getQRCodeLink,
   getAttachments,
@@ -106,6 +107,10 @@ const DocumentRenderer: React.FC<DocumentRendererProps> = ({
         ? (getTemplateSourceUrl(rawDocument) ?? DEFAULT_TEMPLATE_SOURCE)
         : undefined,
     [rawDocument]
+  )
+  const templateSourceHref = useMemo(
+    () => toSafeHttpUrl(templateSource),
+    [templateSource]
   )
   const qrCodeUrl = useMemo(
     () => (rawDocument ? getQRCodeLink(rawDocument) : undefined),
@@ -291,12 +296,11 @@ const DocumentRenderer: React.FC<DocumentRendererProps> = ({
                     )
                       .trim()
                       .toUpperCase()}{' '}
-                    rendered from{' '}
-                    {isInlineTemplate ? (
-                      'Inline Template'
-                    ) : (
+                    rendered from {isInlineTemplate && 'Inline Template'}
+                    {!isInlineTemplate && !templateSourceHref && templateSource}
+                    {!isInlineTemplate && templateSourceHref && (
                       <a
-                        href={templateSource}
+                        href={templateSourceHref}
                         className="vr-doc-utility-link"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -441,58 +445,90 @@ const SAFE_MIME_TYPES = new Set([
   'text/xml',
 ])
 
-const getSafeDownloadHref = (
-  type: string,
-  data: string
-): string | undefined => {
+// Attachment bytes come from the (untrusted) document, so they are decoded into a Blob and
+// served from an object URL rather than spliced into a `data:` URL string. Invalid base64
+// yields no URL, which renders the download as unavailable.
+const toDownloadBlob = (type: string, data: string): Blob | undefined => {
   if (!data) return undefined
-  const mimeType = SAFE_MIME_TYPES.has(type) ? type : 'application/octet-stream'
-  return `data:${mimeType};base64,${data}`
+  try {
+    const binary = atob(data)
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+    const mimeType = SAFE_MIME_TYPES.has(type)
+      ? type
+      : 'application/octet-stream'
+    return new Blob([bytes], { type: mimeType })
+  } catch {
+    return undefined
+  }
+}
+
+const useAttachmentDownloadUrls = (
+  attachments: DocumentAttachment[]
+): (string | undefined)[] => {
+  const urls = useMemo(
+    () =>
+      attachments.map(att => {
+        const blob = toDownloadBlob(att.type, att.data)
+        return blob ? URL.createObjectURL(blob) : undefined
+      }),
+    [attachments]
+  )
+  useEffect(
+    () => () => {
+      urls.forEach(url => url && URL.revokeObjectURL(url))
+    },
+    [urls]
+  )
+  return urls
 }
 
 const AttachmentsPane: React.FC<{ attachments: DocumentAttachment[] }> = ({
   attachments,
-}) => (
-  <div className="vr-attachments-pane">
-    {attachments.map((att, idx) => (
-      <div
-        key={`${idx}-${att.filename}-${att.type}`}
-        className="vr-attachment-tile"
-      >
-        <div className="vr-attachment-icon">
-          <FileIcon filename={att.filename} type={att.type} />
-        </div>
-        <div className="vr-attachment-info">
-          <span className="vr-attachment-name">{att.filename}</span>
-          <span className="vr-attachment-type">
-            {att.type}
-            {att.data ? ` · ${formatFileSize(att.data)}` : ''}
-          </span>
-        </div>
-        {(() => {
-          const href = getSafeDownloadHref(att.type, att.data)
-          return href ? (
-            <a
-              href={href}
-              download={att.filename}
-              className="vr-attachment-download"
-              aria-label={`Download ${att.filename}`}
-            >
-              <DownloadIcon />
-            </a>
-          ) : (
-            <span
-              className="vr-attachment-download vr-attachment-download--disabled"
-              aria-label={`Download unavailable for ${att.filename}`}
-              aria-disabled="true"
-            >
-              <DownloadIcon />
-            </span>
-          )
-        })()}
-      </div>
-    ))}
-  </div>
-)
+}) => {
+  const downloadUrls = useAttachmentDownloadUrls(attachments)
+  return (
+    <div className="vr-attachments-pane">
+      {attachments.map((att, idx) => {
+        const href = downloadUrls[idx]
+        return (
+          <div
+            key={`${idx}-${att.filename}-${att.type}`}
+            className="vr-attachment-tile"
+          >
+            <div className="vr-attachment-icon">
+              <FileIcon filename={att.filename} type={att.type} />
+            </div>
+            <div className="vr-attachment-info">
+              <span className="vr-attachment-name">{att.filename}</span>
+              <span className="vr-attachment-type">
+                {att.type}
+                {att.data ? ` · ${formatFileSize(att.data)}` : ''}
+              </span>
+            </div>
+            {href ? (
+              <a
+                href={href}
+                download={att.filename}
+                className="vr-attachment-download"
+                aria-label={`Download ${att.filename}`}
+              >
+                <DownloadIcon />
+              </a>
+            ) : (
+              <span
+                className="vr-attachment-download vr-attachment-download--disabled"
+                aria-label={`Download unavailable for ${att.filename}`}
+                aria-disabled="true"
+              >
+                <DownloadIcon />
+              </span>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
 
 export default DocumentRenderer
