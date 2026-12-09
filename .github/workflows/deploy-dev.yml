@@ -20,13 +20,38 @@ jobs:
   wait-for-ci:
     name: Wait for CI
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
     steps:
-      - name: Wait for CI workflow
-        uses: lewagon/wait-on-check-action@ccfb013c15c8afb7bf2b7c028fb74dc5a068cccc # v1.3.4
-        with:
-          ref: ${{ github.ref }}
-          check-name: 'Lint & Test (22.x)'
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      # Gate on the CI run that this push started, found by workflow file,
+      # event, branch and commit (ci.yml also runs on pushes to main, which
+      # can share a SHA with develop). A check-name wait
+      # (lewagon/wait-on-check-action) also matches same-named checks from
+      # pull_request runs on the same commit, such as the develop -> main
+      # release PR, so a failure there blocked this deploy even when the push
+      # run passed.
+      - name: Wait for the push CI run on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          run_id=""
+          for _ in $(seq 1 30); do
+            run_id=$(gh run list --workflow ci.yml --event push \
+              --branch "$BRANCH" --commit "$SHA" --limit 1 \
+              --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run_id" ] && break
+            sleep 10
+          done
+          if [ -z "$run_id" ]; then
+            echo "::error::No push-triggered CI run found for $SHA"
+            exit 1
+          fi
+          echo "Waiting on CI run $run_id"
+          gh run watch "$run_id" --exit-status --interval 30
 
   build-dev:
     name: Build (Dev)
