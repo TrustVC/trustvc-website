@@ -25,8 +25,9 @@ jobs:
       actions: read
     steps:
       # Gate on the CI run that this push started, found by workflow file,
-      # event and commit. A check-name wait (lewagon/wait-on-check-action)
-      # also matches same-named checks from pull_request runs on the same
+      # event, branch and commit (ci.yml also runs on pushes to main, which
+      # can share a SHA with develop). A check-name wait
+      # (lewagon/wait-on-check-action) also matches same-named checks from pull_request runs on the same
       # commit, such as the develop -> main release PR, so a failure there
       # blocked this deploy even when the push run passed.
       - name: Wait for the push CI run on this commit
@@ -34,11 +35,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           run_id=""
           for _ in $(seq 1 30); do
             run_id=$(gh run list --workflow ci.yml --event push \
-              --commit "$SHA" --limit 1 \
+              --branch "$BRANCH" --commit "$SHA" --limit 1 \
               --json databaseId --jq '.[0].databaseId // empty')
             [ -n "$run_id" ] && break
             sleep 10
