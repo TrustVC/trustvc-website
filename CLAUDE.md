@@ -144,7 +144,7 @@ Expiry windows are either in the past or 2999, so nothing rots.
 (a status-list fetch, a DID resolution attempt); so do the `didweb_issuer` cases. Label such
 tests, as the existing ones do. `credential_suspended` fetches its status list from
 `http://localhost:5174/statuslist/suspension.json` (`public/statuslist/`), so it needs the dev
-server running on :5174 — CI starts `npm run dev` for this.
+server running on :5174 — `ci.yml` starts `vite` on :5174 before `test:coverage` for this.
 
 **Assert fixtures through `verifyDocument`, not hand-built fragments.** Hand-built fragment sets
 pin the copy mapping but not the verifier wording it depends on — trustvc can reword a reason and
