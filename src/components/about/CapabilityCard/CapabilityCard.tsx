@@ -11,7 +11,7 @@ interface CapabilityCardProps {
   isDarkMode: boolean
 }
 
-const CapabilityCard = ({ cap, isDarkMode }: CapabilityCardProps) => (
+const CapabilityCard = ({ cap, isDarkMode }: Readonly<CapabilityCardProps>) => (
   <div
     className={clsx(
       'rounded-2xl p-6 flex flex-col gap-4 border',

@@ -78,7 +78,6 @@ const NETWORK_OPTIONS: NetworkOption[] = [
 ]
 
 interface NetworkModalProps {
-  isDarkMode: boolean
   fileName: string
   onConfirm: (_chainId: string) => void
   onCancel: () => void
@@ -105,8 +104,9 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
     width: 0,
   })
 
-  const handleInfoMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
+  // Shared by hover and keyboard focus: position the tooltip under the info button.
+  const showInfoTooltip = (button: HTMLButtonElement) => {
+    const rect = button.getBoundingClientRect()
     const tooltipWidth = 280
     const padding = 8
 
@@ -131,28 +131,11 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
     setIsTooltipVisible(true)
   }
 
-  const handleInfoFocus = (e: React.FocusEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    const tooltipWidth = 280
-    const padding = 8
+  const handleInfoMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) =>
+    showInfoTooltip(e.currentTarget)
 
-    let left = rect.left - tooltipWidth + rect.width
-
-    if (left < padding) {
-      left = padding
-    }
-
-    if (left + tooltipWidth > window.innerWidth - padding) {
-      left = window.innerWidth - tooltipWidth - padding
-    }
-
-    setTooltipPosition({
-      top: rect.bottom + 8,
-      left,
-      width: tooltipWidth,
-    })
-    setIsTooltipVisible(true)
-  }
+  const handleInfoFocus = (e: React.FocusEvent<HTMLButtonElement>) =>
+    showInfoTooltip(e.currentTarget)
 
   useEffect(() => {
     const prev = document.body.style.overflow
@@ -181,22 +164,27 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
     visibleOptions.find(n => n.chainId === selectedChainId) ?? visibleOptions[0]
 
   return (
+    // Backdrop: a click outside the card cancels (Escape does the same from the keyboard).
     <div
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] p-3 sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="network-modal-title"
+      role="presentation"
       onClick={e => {
         if (e.target === e.currentTarget) onCancel()
       }}
     >
       {/* Card */}
-      <div className="nm-card">
+      <div
+        className="nm-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="network-modal-title"
+      >
         {/* Header */}
         <div className="nm-header">
           {/* Green check-circle icon */}
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <svg
+              aria-hidden="true"
               width="28"
               height="28"
               viewBox="0 0 28 28"
@@ -278,6 +266,7 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
                     {/* Divider + chevron */}
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <svg
+                        aria-hidden="true"
                         width="8"
                         height="32"
                         viewBox="0 0 8 32"
@@ -295,6 +284,7 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
                         style={{ padding: '4px 8px' }}
                       >
                         <svg
+                          aria-hidden="true"
                           width="16"
                           height="16"
                           viewBox="0 0 16 16"
@@ -312,7 +302,9 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
 
                   {/* Dropdown overlay */}
                   {dropdownOpen && (
+                    // Invisible mouse-only backdrop; keyboard users close with Escape.
                     <div
+                      aria-hidden="true"
                       className="fixed inset-0 z-[9]"
                       onClick={() => setDropdownOpen(false)}
                     />
@@ -365,6 +357,7 @@ const NetworkModal: React.FC<NetworkModalProps> = ({
                   aria-label="Network selector info"
                 >
                   <svg
+                    aria-hidden="true"
                     width="24"
                     height="24"
                     viewBox="0 0 24 24"

@@ -16,7 +16,7 @@ interface AppRouterProps {
 }
 
 export const FORM_SG_URL = 'https://www.form.gov.sg/635f32c5001b2d0011fff09b'
-const AppRouter = ({ isDarkMode }: AppRouterProps) => {
+const AppRouter = ({ isDarkMode }: Readonly<AppRouterProps>) => {
   return (
     <Routes>
       <Route path="/" element={<Home isDarkMode={isDarkMode} />} />

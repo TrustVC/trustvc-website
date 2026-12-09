@@ -92,7 +92,7 @@ export const useNewsList = (): NewsListHookResult => {
       }
     }
 
-    load()
+    void load()
 
     return () => {
       isActive = false

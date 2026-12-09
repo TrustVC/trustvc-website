@@ -17,14 +17,14 @@ const BUILT_FOR_DEV_FEATURES = [
   'Backwards-compatible: Verify existing .oa documents while you migrate to W3C VC',
 ] as const
 
-const PointFormStatement = ({ stmt }: PointFormStatementProps) => (
+const PointFormStatement = ({ stmt }: Readonly<PointFormStatementProps>) => (
   <div className="flex gap-2 items-center py-1">
     <div className="w-2.5 h-2.5 bg-primary-60 rounded-full flex-shrink-0" />
     <span>{stmt}</span>
   </div>
 )
 
-const BuiltForDev = ({ isDarkMode }: BuiltForDevProps) => (
+const BuiltForDev = ({ isDarkMode }: Readonly<BuiltForDevProps>) => (
   <div className="px-4 sm:px-6 lg:px-8 max-w-[1024px] mx-auto">
     <header className="flex flex-row gap-3 lg:gap-2 pb-3 items-start">
       <CodeIcon

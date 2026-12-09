@@ -32,7 +32,7 @@ export const ExternalLink: FunctionComponent<ExternalLinkProps> = ({
       className="123"
       {...props}
     >
-      {children ? children : <h5>{name}</h5>}
+      {children || <h5>{name}</h5>}
     </a>
   )
 }

@@ -27,7 +27,7 @@ const NewsArticlesContent = ({
   hasMoreArticles,
   loadMoreAnchorRef,
   getReadTimeText,
-}: NewsArticlesContentProps) => {
+}: Readonly<NewsArticlesContentProps>) => {
   const shellSurfaceClass = clsx(
     'rounded-2xl overflow-hidden border',
     isDarkMode
@@ -108,7 +108,7 @@ const NewsArticlesContent = ({
                 {(() => {
                   if (!featuredArticle.publishedAt) return 'Recent'
                   const date = new Date(featuredArticle.publishedAt)
-                  return isNaN(date.getTime())
+                  return Number.isNaN(date.getTime())
                     ? 'Recent'
                     : format(date, 'MMMM d, yyyy')
                 })()}
@@ -207,7 +207,7 @@ const NewsArticlesContent = ({
                 </p>
                 {slug && (
                   <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#5B5BB3]">
-                    Read More
+                    <span>Read More</span>
                     <img
                       src="/images/networks/forward.svg"
                       alt=""

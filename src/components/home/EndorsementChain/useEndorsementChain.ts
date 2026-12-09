@@ -24,6 +24,15 @@ interface UseEndorsementChainReturn {
   refreshEndorsementChain: () => void
 }
 
+// Throws synchronously when the chain has no RPC URL, so the caller's catch reports it.
+const createChainProvider = (chainId: string) => {
+  const rpcUrl = getRpcUrl(chainId)
+  if (!rpcUrl) {
+    throw new Error(`No RPC URL configured for chain ${chainId}`)
+  }
+  return new ethers.providers.JsonRpcProvider(rpcUrl as any)
+}
+
 export const useEndorsementChain = ({
   tokenRegistryAddress,
   tokenId,
@@ -54,44 +63,37 @@ export const useEndorsementChain = ({
     let cancelled = false
 
     const fetchEndorsementData = async () => {
-      if (tokenRegistryAddress && tokenId && verifiedChainId) {
-        setEndorsementChainStatus({ status: 'loading' })
-        try {
-          const rpcUrl = getRpcUrl(verifiedChainId)
-          if (!rpcUrl) {
-            throw new Error(
-              `No RPC URL configured for chain ${verifiedChainId}`
-            )
-          }
-
-          const provider = new ethers.providers.JsonRpcProvider(rpcUrl as any)
-          // SDK auto-detects Title Escrow V4/V5 vs ObligationEscrow.
-          const _endorsementChain = await fetchEndorsementChain(
-            tokenRegistryAddress,
-            tokenId,
-            provider,
-            keyId
-          )
-          if (cancelled) return
-          setEndorsementChain(_endorsementChain)
-          setEndorsementChainStatus({ status: 'success' })
-        } catch (error) {
-          if (cancelled) return
-          console.error('Failed to fetch endorsement chain:', error)
-          const errorMessage =
-            error instanceof Error
-              ? error.message
-              : 'Failed to load endorsement chain'
-          setEndorsementChain(undefined)
-          setEndorsementChainStatus({ status: 'error', errorMessage })
-        }
-      } else {
+      if (!tokenRegistryAddress || !tokenId || !verifiedChainId) {
         if (cancelled) return
         setEndorsementChainStatus({ status: 'idle' })
         setEndorsementChain(undefined)
+        return
+      }
+      setEndorsementChainStatus({ status: 'loading' })
+      try {
+        const provider = createChainProvider(verifiedChainId)
+        // SDK auto-detects Title Escrow V4/V5 vs ObligationEscrow.
+        const _endorsementChain = await fetchEndorsementChain(
+          tokenRegistryAddress,
+          tokenId,
+          provider,
+          keyId
+        )
+        if (cancelled) return
+        setEndorsementChain(_endorsementChain)
+        setEndorsementChainStatus({ status: 'success' })
+      } catch (error) {
+        if (cancelled) return
+        console.error('Failed to fetch endorsement chain:', error)
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : 'Failed to load endorsement chain'
+        setEndorsementChain(undefined)
+        setEndorsementChainStatus({ status: 'error', errorMessage })
       }
     }
-    fetchEndorsementData()
+    void fetchEndorsementData()
 
     return () => {
       cancelled = true

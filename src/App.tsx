@@ -69,13 +69,14 @@ function App() {
     rule.paths.some(path => Boolean(matchPath(path, location.pathname)))
   )
 
-  const backgroundClassName = matchedBackgroundRule
-    ? isDarkMode
+  let backgroundClassName = isDarkMode
+    ? 'app-shell--bg-dark'
+    : 'app-shell--bg-light'
+  if (matchedBackgroundRule) {
+    backgroundClassName = isDarkMode
       ? matchedBackgroundRule.darkClass
       : matchedBackgroundRule.lightClass
-    : isDarkMode
-      ? 'app-shell--bg-dark'
-      : 'app-shell--bg-light'
+  }
 
   const appShellClassName = `app-shell ${backgroundClassName}`
 

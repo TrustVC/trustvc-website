@@ -4,7 +4,7 @@ interface NewsHeaderProps {
   isDarkMode: boolean
 }
 
-const NewsHeader = ({ isDarkMode }: NewsHeaderProps) => {
+const NewsHeader = ({ isDarkMode }: Readonly<NewsHeaderProps>) => {
   const subTextClass = clsx(
     'mt-3 text-base sm:text-lg max-w-3xl mx-auto',
     isDarkMode ? 'text-[#A9B2BB]' : 'text-[#3D444D]'

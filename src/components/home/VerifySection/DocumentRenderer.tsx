@@ -8,8 +8,13 @@ import {
 } from '@trustvc/decentralized-renderer-react-components'
 import { QRCodeSVG } from 'qrcode.react'
 import Spinner from '../../icons/Spinner'
+import InlineTemplateRenderer, {
+  InlineTemplateRendererHandle,
+} from './InlineTemplateRenderer'
 import {
+  hasInlineTemplate,
   getTemplateSourceUrl,
+  toSafeHttpUrl,
   getOpenAttestationData,
   getQRCodeLink,
   getAttachments,
@@ -39,6 +44,8 @@ interface DocumentRendererProps {
 
 const DEFAULT_TEMPLATE_SOURCE = 'https://generic-templates.tradetrust.io/'
 
+const INLINE_TEMPLATE_TAB_ID = 'inline-template'
+
 const DocumentRenderer: React.FC<DocumentRendererProps> = ({
   rawDocument,
   fileName,
@@ -51,13 +58,43 @@ const DocumentRenderer: React.FC<DocumentRendererProps> = ({
   const [isRendererReady, setIsRendererReady] = useState(false)
   const [qrCodePopover, setQrCodePopover] = useState(false)
   const qrWrapperRef = useRef<HTMLDivElement>(null)
+  const inlineRef = useRef<InlineTemplateRendererHandle>(null)
+  // Set when the INLINE_HTML_TEMPLATE entry fails to render, dropping back to the document's
+  // URL-based renderMethod entry via the FrameConnector below.
+  const [inlineTemplateFailed, setInlineTemplateFailed] = useState(false)
+  const documentHasInlineTemplate = useMemo(
+    () => hasInlineTemplate(rawDocument),
+    [rawDocument]
+  )
+  const isInlineTemplate = documentHasInlineTemplate && !inlineTemplateFailed
 
   // Reset renderer state when document changes
   useEffect(() => {
     setIsRendererReady(false)
     setTemplates([])
     setSelectedTemplate('')
+    setInlineTemplateFailed(false)
   }, [rawDocument])
+
+  const onInlineTemplateRendered = useCallback(
+    (templateName: string | undefined) => {
+      // No FrameConnector is mounted while the inline template is shown.
+      toFrame.current = undefined
+      setTemplates([
+        {
+          id: INLINE_TEMPLATE_TAB_ID,
+          label: templateName?.replace(/_/g, ' ') || 'Document',
+        },
+      ])
+      setSelectedTemplate(INLINE_TEMPLATE_TAB_ID)
+      setIsRendererReady(true)
+    },
+    []
+  )
+  const onInlineTemplateFailure = useCallback(
+    () => setInlineTemplateFailed(true),
+    []
+  )
 
   const document = useMemo(
     () => (rawDocument ? getOpenAttestationData(rawDocument) : undefined),
@@ -70,6 +107,10 @@ const DocumentRenderer: React.FC<DocumentRendererProps> = ({
         ? (getTemplateSourceUrl(rawDocument) ?? DEFAULT_TEMPLATE_SOURCE)
         : undefined,
     [rawDocument]
+  )
+  const templateSourceHref = useMemo(
+    () => toSafeHttpUrl(templateSource),
+    [templateSource]
   )
   const qrCodeUrl = useMemo(
     () => (rawDocument ? getQRCodeLink(rawDocument) : undefined),
@@ -159,7 +200,9 @@ const DocumentRenderer: React.FC<DocumentRendererProps> = ({
   }, [qrCodePopover])
 
   const handlePrint = () => {
-    if (toFrame.current) {
+    if (isInlineTemplate) {
+      inlineRef.current?.print()
+    } else if (toFrame.current) {
       toFrame.current(framePrint())
     }
   }
@@ -253,15 +296,18 @@ const DocumentRenderer: React.FC<DocumentRendererProps> = ({
                     )
                       .trim()
                       .toUpperCase()}{' '}
-                    rendered from{' '}
-                    <a
-                      href={templateSource}
-                      className="vr-doc-utility-link"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {templateSource}
-                    </a>
+                    rendered from {isInlineTemplate && 'Inline Template'}
+                    {!isInlineTemplate && !templateSourceHref && templateSource}
+                    {!isInlineTemplate && templateSourceHref && (
+                      <a
+                        href={templateSourceHref}
+                        className="vr-doc-utility-link"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {templateSource}
+                      </a>
+                    )}
                   </div>
                 </div>
               )}
@@ -358,17 +404,26 @@ const DocumentRenderer: React.FC<DocumentRendererProps> = ({
             overflow: isRendererReady ? undefined : 'hidden',
           }}
         >
-          <FrameConnector
-            style={{
-              height: `${rendererHeight}px`,
-              width: '100%',
-              border: '0px',
-            }}
-            source={templateSource}
-            dispatch={handleFrameDispatch}
-            onConnected={onConnected}
-            useFallbackRenderer={true}
-          />
+          {isInlineTemplate ? (
+            <InlineTemplateRenderer
+              ref={inlineRef}
+              rawDocument={rawDocument}
+              onRendered={onInlineTemplateRendered}
+              onFailure={onInlineTemplateFailure}
+            />
+          ) : (
+            <FrameConnector
+              style={{
+                height: `${rendererHeight}px`,
+                width: '100%',
+                border: '0px',
+              }}
+              source={templateSource}
+              dispatch={handleFrameDispatch}
+              onConnected={onConnected}
+              useFallbackRenderer={true}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -390,58 +445,90 @@ const SAFE_MIME_TYPES = new Set([
   'text/xml',
 ])
 
-const getSafeDownloadHref = (
-  type: string,
-  data: string
-): string | undefined => {
+// Attachment bytes come from the (untrusted) document, so they are decoded into a Blob and
+// served from an object URL rather than spliced into a `data:` URL string. Invalid base64
+// yields no URL, which renders the download as unavailable.
+const toDownloadBlob = (type: string, data: string): Blob | undefined => {
   if (!data) return undefined
-  const mimeType = SAFE_MIME_TYPES.has(type) ? type : 'application/octet-stream'
-  return `data:${mimeType};base64,${data}`
+  try {
+    const binary = atob(data)
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+    const mimeType = SAFE_MIME_TYPES.has(type)
+      ? type
+      : 'application/octet-stream'
+    return new Blob([bytes], { type: mimeType })
+  } catch {
+    return undefined
+  }
+}
+
+const useAttachmentDownloadUrls = (
+  attachments: DocumentAttachment[]
+): (string | undefined)[] => {
+  const urls = useMemo(
+    () =>
+      attachments.map(att => {
+        const blob = toDownloadBlob(att.type, att.data)
+        return blob ? URL.createObjectURL(blob) : undefined
+      }),
+    [attachments]
+  )
+  useEffect(
+    () => () => {
+      urls.forEach(url => url && URL.revokeObjectURL(url))
+    },
+    [urls]
+  )
+  return urls
 }
 
 const AttachmentsPane: React.FC<{ attachments: DocumentAttachment[] }> = ({
   attachments,
-}) => (
-  <div className="vr-attachments-pane">
-    {attachments.map((att, idx) => (
-      <div
-        key={`${idx}-${att.filename}-${att.type}`}
-        className="vr-attachment-tile"
-      >
-        <div className="vr-attachment-icon">
-          <FileIcon filename={att.filename} type={att.type} />
-        </div>
-        <div className="vr-attachment-info">
-          <span className="vr-attachment-name">{att.filename}</span>
-          <span className="vr-attachment-type">
-            {att.type}
-            {att.data ? ` · ${formatFileSize(att.data)}` : ''}
-          </span>
-        </div>
-        {(() => {
-          const href = getSafeDownloadHref(att.type, att.data)
-          return href ? (
-            <a
-              href={href}
-              download={att.filename}
-              className="vr-attachment-download"
-              aria-label={`Download ${att.filename}`}
-            >
-              <DownloadIcon />
-            </a>
-          ) : (
-            <span
-              className="vr-attachment-download vr-attachment-download--disabled"
-              aria-label={`Download unavailable for ${att.filename}`}
-              aria-disabled="true"
-            >
-              <DownloadIcon />
-            </span>
-          )
-        })()}
-      </div>
-    ))}
-  </div>
-)
+}) => {
+  const downloadUrls = useAttachmentDownloadUrls(attachments)
+  return (
+    <div className="vr-attachments-pane">
+      {attachments.map((att, idx) => {
+        const href = downloadUrls[idx]
+        return (
+          <div
+            key={`${idx}-${att.filename}-${att.type}`}
+            className="vr-attachment-tile"
+          >
+            <div className="vr-attachment-icon">
+              <FileIcon filename={att.filename} type={att.type} />
+            </div>
+            <div className="vr-attachment-info">
+              <span className="vr-attachment-name">{att.filename}</span>
+              <span className="vr-attachment-type">
+                {att.type}
+                {att.data ? ` · ${formatFileSize(att.data)}` : ''}
+              </span>
+            </div>
+            {href ? (
+              <a
+                href={href}
+                download={att.filename}
+                className="vr-attachment-download"
+                aria-label={`Download ${att.filename}`}
+              >
+                <DownloadIcon />
+              </a>
+            ) : (
+              <span
+                className="vr-attachment-download vr-attachment-download--disabled"
+                aria-label={`Download unavailable for ${att.filename}`}
+                aria-disabled="true"
+              >
+                <DownloadIcon />
+              </span>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
 
 export default DocumentRenderer

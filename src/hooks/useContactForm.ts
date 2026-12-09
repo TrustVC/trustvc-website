@@ -20,9 +20,50 @@ import type { AttachmentItem } from '@/types/attachment'
 
 export type EnquiryType = '' | 'General_Enquiry' | 'OpenCerts' | 'TradeTrust'
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const NO_SPACE_OR_AT = /^[^\s@]+$/
+
+// local@domain, one "@", no whitespace, and a "." in the domain with at least one
+// character before it and two after. Same rule as /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
+// checked without a backtracking regex.
 function isValidEmail(value: string): boolean {
-  return EMAIL_REGEX.test(value.trim())
+  const [local, domain, ...rest] = value.trim().split('@')
+  if (rest.length > 0 || domain === undefined) return false
+  if (!NO_SPACE_OR_AT.test(local) || !NO_SPACE_OR_AT.test(domain)) return false
+  const dot = domain.indexOf('.', 1)
+  return dot !== -1 && dot <= domain.length - 3
+}
+
+type ContactFieldErrors = {
+  email?: string
+  typeOfEnquiry?: string
+  description?: string
+  attachments?: string
+}
+
+// Expects trimmed email and description.
+function validateContactFields(
+  email: string,
+  typeOfEnquiry: EnquiryType,
+  description: string
+): ContactFieldErrors {
+  const errors: ContactFieldErrors = {}
+  if (!email)
+    errors.email = 'Please enter your email address before submitting.'
+  else if (!isValidEmail(email))
+    errors.email = 'Please enter a valid email address.'
+  if (!typeOfEnquiry)
+    errors.typeOfEnquiry = 'Please select an option before submitting.'
+  if (!description)
+    errors.description = 'Please enter a description before submitting.'
+  return errors
+}
+
+// A network failure ("Failed to fetch") or an error with no message reads as an outage.
+function getSubmitErrorMessage(err: unknown): string {
+  const fallback =
+    'Our support system is temporarily unavailable. Please try again in a few minutes.'
+  const rawMessage = (err as { message?: string } | null | undefined)?.message
+  return rawMessage && rawMessage !== 'Failed to fetch' ? rawMessage : fallback
 }
 
 let idCounter = 0
@@ -65,7 +106,7 @@ export const useContactForm = (options: UseContactFormOptions) => {
 
   const allUploaded = useMemo(
     () =>
-      attachments.length === 0 ||
+      // every() is true for an empty list, so no attachments counts as all uploaded.
       attachments.every(a => a.status === 'uploaded'),
     [attachments]
   )
@@ -325,20 +366,11 @@ export const useContactForm = (options: UseContactFormOptions) => {
 
       const emailTrimmed = email.trim()
       const descriptionTrimmed = description.trim()
-      const errors: {
-        email?: string
-        typeOfEnquiry?: string
-        description?: string
-        attachments?: string
-      } = {}
-      if (!emailTrimmed)
-        errors.email = 'Please enter your email address before submitting.'
-      else if (!isValidEmail(emailTrimmed))
-        errors.email = 'Please enter a valid email address.'
-      if (!typeOfEnquiry)
-        errors.typeOfEnquiry = 'Please select an option before submitting.'
-      if (!descriptionTrimmed)
-        errors.description = 'Please enter a description before submitting.'
+      const errors = validateContactFields(
+        emailTrimmed,
+        typeOfEnquiry,
+        descriptionTrimmed
+      )
       if (Object.keys(errors).length > 0) {
         setFieldErrors(errors)
         return
@@ -453,7 +485,7 @@ export const useContactForm = (options: UseContactFormOptions) => {
                       source: 'support-api',
                       tags: { 'upload.stage': 'presigned_put' },
                     })
-                    return Promise.reject(err)
+                    throw err
                   })
               })
             )
@@ -489,12 +521,7 @@ export const useContactForm = (options: UseContactFormOptions) => {
         resetForm()
         resetRecaptcha?.()
       } catch (err) {
-        const fallback =
-          'Our support system is temporarily unavailable. Please try again in a few minutes.'
-        const rawMessage = (err as { message?: string } | null | undefined)
-          ?.message
-        const msg =
-          rawMessage && rawMessage !== 'Failed to fetch' ? rawMessage : fallback
+        const msg = getSubmitErrorMessage(err)
         trackSupportFormFailed(typeOfEnquiry || 'Unknown', msg)
         // FetchClientError failures are already captured with request context in fetchClient.ts
         if (!(err instanceof FetchClientError)) {

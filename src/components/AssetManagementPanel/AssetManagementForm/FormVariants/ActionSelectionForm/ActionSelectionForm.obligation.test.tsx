@@ -25,7 +25,6 @@ const defaultProps = {
   beneficiary: '0x1234567890123456789012345678901234567890',
   holder: '0x0987654321098765432109876543210987654321',
   onSetFormAction: vi.fn(),
-  tokenRegistryAddress: '0xabcdefabcdefabcdefabcdefabcdefabcdefabcd',
   account: '0x1234567890123456789012345678901234567890',
   isReturnedToIssuer: false,
   setShowEndorsementChain: vi.fn(),

@@ -25,7 +25,8 @@ const TextField = ({
   required,
   error,
   onBlur,
-}: TextFieldProps) => {
+}: Readonly<TextFieldProps>) => {
+  const errorClassName = error ? 'border-red-500 focus:border-red-500' : ''
   return (
     <div className="flex flex-col gap-2">
       <label
@@ -48,8 +49,8 @@ const TextField = ({
         aria-describedby={error ? `${id}-error` : undefined}
         className={`w-full h-10 px-3 rounded-lg border text-sm font-medium font-urbanist outline-none transition-colors ${
           isDarkMode
-            ? `bg-transparent border-white/10 text-neutral-60 placeholder:text-neutral-30 focus:border-primary-60 ${error ? 'border-red-500 focus:border-red-500' : ''}`
-            : `bg-white/70 border-black/10 text-neutral-10 placeholder:text-neutral-30 focus:border-primary-60 ${error ? 'border-red-500 focus:border-red-500' : ''}`
+            ? `bg-transparent border-white/10 text-neutral-60 placeholder:text-neutral-30 focus:border-primary-60 ${errorClassName}`
+            : `bg-white/70 border-black/10 text-neutral-10 placeholder:text-neutral-30 focus:border-primary-60 ${errorClassName}`
         }`}
       />
       {error && <FieldError message={error} id={`${id}-error`} />}

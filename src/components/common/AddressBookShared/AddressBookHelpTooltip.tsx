@@ -41,6 +41,7 @@ const AddressBookHelpTooltip: React.FC<AddressBookHelpTooltipProps> = ({
         }}
       >
         <svg
+          aria-hidden="true"
           width="24"
           height="24"
           viewBox="0 0 24 24"

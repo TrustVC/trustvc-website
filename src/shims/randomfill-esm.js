@@ -22,7 +22,7 @@ function oldBrowser() {
 }
 
 function assertOffset(offset, length, kBufferMaxLength) {
-  if (typeof offset !== 'number' || offset !== offset) {
+  if (typeof offset !== 'number' || Number.isNaN(offset)) {
     throw new TypeError('offset must be a number')
   }
   if (offset > kMaxUint32 || offset < 0) {
@@ -34,7 +34,7 @@ function assertOffset(offset, length, kBufferMaxLength) {
 }
 
 function assertSize(size, offset, length, kBufferMaxLength) {
-  if (typeof size !== 'number' || size !== size) {
+  if (typeof size !== 'number' || Number.isNaN(size)) {
     throw new TypeError('size must be a number')
   }
   if (size > kMaxUint32 || size < 0) {
@@ -61,7 +61,7 @@ function nextTick(fn) {
 function randomFillSyncImpl(buf, offset, size) {
   const Buffer = getBufferCtor()
   const kBufferMaxLength = Buffer.kMaxLength
-  if (typeof offset === 'undefined') {
+  if (offset === undefined) {
     offset = 0
   }
   if (!Buffer.isBuffer(buf) && !(buf instanceof g.Uint8Array)) {
@@ -102,7 +102,7 @@ function randomFillImpl(buf, offset, size, cb) {
   nextTick(() => cb(null, buf))
 }
 
-const useCrypto = Boolean(cryptoApi && cryptoApi.getRandomValues)
+const useCrypto = Boolean(cryptoApi?.getRandomValues)
 
 export const randomFillSync = useCrypto ? randomFillSyncImpl : oldBrowser
 export const randomFill = useCrypto ? randomFillImpl : oldBrowser

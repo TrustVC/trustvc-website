@@ -20,7 +20,7 @@ const AttachmentDropzone = ({
   onDrop,
   onFileInput,
   fileInfoText,
-}: AttachmentDropzoneProps) => {
+}: Readonly<AttachmentDropzoneProps>) => {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   return (

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useAddressBook } from '../../../hooks/useAddressBook'
+import { loadAddressResolvers } from '../../../utils/addressResolvers'
 import { SourceDropdown, AddressBookHelpTooltip } from '../AddressBookShared'
 
 interface AddressBookOverlayProps {
@@ -23,13 +24,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
   const sourceName = selectedSource === 'local' ? 'Local' : selectedSource
 
   // Get resolvers from localStorage
-  const resolvers: { name: string; endpoint: string }[] = (() => {
-    try {
-      return JSON.parse(localStorage.getItem('ADDRESS_RESOLVERS') || '[]')
-    } catch {
-      return []
-    }
-  })()
+  const resolvers = loadAddressResolvers()
 
   const handleSourceChange = (source: string) => {
     setSelectedSource(source)
@@ -46,7 +41,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
   )
 
   const handleCopy = (address: string) => {
-    navigator.clipboard.writeText(address)
+    void navigator.clipboard.writeText(address)
     setCopiedAddress(address)
     setTimeout(() => setCopiedAddress(null), 2000)
   }
@@ -135,13 +130,14 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
                 className="min-h-[32px] p-1 rounded-lg flex items-center"
                 style={{
                   background: isDarkMode ? 'rgba(30, 32, 38, 1)' : 'white',
-                  border: `1px solid ${isDarkMode ? '#A9B2BB' : '#A9B2BB'}`,
+                  border: '1px solid #A9B2BB',
                 }}
               >
                 <div className="min-h-[32px] flex justify-center items-center">
                   <div className="min-w-[32px] min-h-[32px] p-0.5 overflow-hidden rounded-md flex justify-center items-center opacity-[0.33]">
                     <div className="p-1 flex justify-center items-center">
                       <svg
+                        aria-hidden="true"
                         width="16"
                         height="16"
                         viewBox="0 0 16 16"
@@ -156,6 +152,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
                     </div>
                   </div>
                   <svg
+                    aria-hidden="true"
                     width="8"
                     height="32"
                     viewBox="0 0 8 32"
@@ -189,27 +186,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
             )}
 
             {/* Entries */}
-            {filteredAddresses.length === 0 ? (
-              !searchQuery ? (
-                <div className="self-stretch min-w-[280px] min-h-[134px] p-2 flex items-start">
-                  <div
-                    className="flex-1 self-stretch p-6 rounded-xl flex flex-col justify-center items-center"
-                    style={{
-                      background: isDarkMode
-                        ? 'rgba(42, 44, 52, 0.33)'
-                        : 'rgba(222, 228, 233, 0.33)',
-                    }}
-                  >
-                    <p
-                      className="self-stretch text-center font-avenir font-medium text-[14px] leading-[21.7px]"
-                      style={{ color: isDarkMode ? '#808894' : '#3D444D' }}
-                    >
-                      No address found. Try importing a CSV file?
-                    </p>
-                  </div>
-                </div>
-              ) : null
-            ) : (
+            {filteredAddresses.length > 0 ? (
               <div className="self-stretch px-4 max-h-[400px] overflow-y-auto">
                 {filteredAddresses.map((entry, index) => (
                   <div
@@ -274,6 +251,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
                             ) : (
                               <button
                                 type="button"
+                                aria-label="Copy address"
                                 onClick={e => {
                                   e.stopPropagation()
                                   handleCopy(entry.address)
@@ -293,6 +271,7 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
                               >
                                 <div className="h-6 p-1 overflow-hidden flex flex-col items-center">
                                   <svg
+                                    aria-hidden="true"
                                     width="16"
                                     height="16"
                                     viewBox="0 0 16 16"
@@ -322,6 +301,26 @@ const AddressBookOverlay: React.FC<AddressBookOverlayProps> = ({
                   </div>
                 ))}
               </div>
+            ) : (
+              !searchQuery && (
+                <div className="self-stretch min-w-[280px] min-h-[134px] p-2 flex items-start">
+                  <div
+                    className="flex-1 self-stretch p-6 rounded-xl flex flex-col justify-center items-center"
+                    style={{
+                      background: isDarkMode
+                        ? 'rgba(42, 44, 52, 0.33)'
+                        : 'rgba(222, 228, 233, 0.33)',
+                    }}
+                  >
+                    <p
+                      className="self-stretch text-center font-avenir font-medium text-[14px] leading-[21.7px]"
+                      style={{ color: isDarkMode ? '#808894' : '#3D444D' }}
+                    >
+                      No address found. Try importing a CSV file?
+                    </p>
+                  </div>
+                </div>
+              )
             )}
           </div>
         </div>

@@ -84,14 +84,12 @@ describe('AssetManagementApplication', () => {
     tokenRegistryAddress: '0xTokenRegistry',
     setShowEndorsementChain: mockSetShowEndorsementChain,
     isTransferableDocument: true as const,
-    isSampleDocument: false,
     isExpired: false,
   }
 
   const defaultNonTransferableProps = {
     isMagicDemo: false,
     isTransferableDocument: false as const,
-    isSampleDocument: false,
     isExpired: false,
   }
 
@@ -369,15 +367,6 @@ describe('AssetManagementApplication', () => {
   describe('Magic Demo Mode', () => {
     it('handles isMagicDemo prop', () => {
       const props = { ...defaultTransferableProps, isMagicDemo: true }
-      render(<AssetManagementApplication {...props} />)
-
-      expect(screen.getByTestId('asset-management-form')).toBeInTheDocument()
-    })
-  })
-
-  describe('Sample Document Mode', () => {
-    it('handles isSampleDocument prop', () => {
-      const props = { ...defaultTransferableProps, isSampleDocument: true }
       render(<AssetManagementApplication {...props} />)
 
       expect(screen.getByTestId('asset-management-form')).toBeInTheDocument()

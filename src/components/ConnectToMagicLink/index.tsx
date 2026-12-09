@@ -21,7 +21,7 @@ export interface ConnectToMagicLinkModelProps {
 export const ConnectToMagicLinkModelComponent = ({
   showOnNewConnectWarningMessage = false,
   handleContinue,
-}: ConnectToMagicLinkModelProps) => {
+}: Readonly<ConnectToMagicLinkModelProps>) => {
   const { providerType, account, disconnectWallet } = useProviderContext()
 
   const handleDisconnect = async () => {

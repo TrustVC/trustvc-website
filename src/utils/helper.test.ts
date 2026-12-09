@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import {
   getRpcUrl,
   toErrorMessage,
@@ -10,6 +10,7 @@ import {
   formatFileSize,
   getFileExtension,
   isValidAttachmentData,
+  toSafeHttpUrl,
 } from './helper'
 
 // Mock @trustvc/trustvc
@@ -81,6 +82,10 @@ vi.mock('@trustvc/trustvc', async importOriginal => {
 const trustvc = await import('@trustvc/trustvc')
 
 describe('getRpcUrl', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   it('returns env variable if set', () => {
     const originalEnv = import.meta.env.VITE_RPC_URL_1
     import.meta.env.VITE_RPC_URL_1 = 'https://custom-rpc.io'
@@ -92,10 +97,53 @@ describe('getRpcUrl', () => {
     }
   })
 
-  it('returns chain default URL from SUPPORTED_CHAINS', () => {
-    const result = getRpcUrl('137')
-    expect(typeof result).toBe('string')
-    expect(result).toBeTruthy()
+  it('prefers a chain RPC override even when an Alchemy key is set', () => {
+    vi.stubEnv('ALCHEMY_API_KEY', 'test-key')
+    const originalEnv = import.meta.env.VITE_RPC_URL_137
+    import.meta.env.VITE_RPC_URL_137 = 'https://override.example'
+    expect(getRpcUrl('137')).toBe('https://override.example')
+    if (originalEnv) {
+      import.meta.env.VITE_RPC_URL_137 = originalEnv
+    } else {
+      delete import.meta.env.VITE_RPC_URL_137
+    }
+  })
+
+  it('uses the Alchemy URL for Ethereum and Polygon when the key is set', () => {
+    vi.stubEnv('ALCHEMY_API_KEY', 'test-key')
+    const chainIds = ['1', '137', '11155111', '80002']
+    const previous = new Map(
+      chainIds.map(id => [id, import.meta.env[`VITE_RPC_URL_${id}`]])
+    )
+    for (const id of chainIds) delete import.meta.env[`VITE_RPC_URL_${id}`]
+
+    expect(getRpcUrl('1')).toBe('https://eth-mainnet.g.alchemy.com/v2/test-key')
+    expect(getRpcUrl('137')).toBe(
+      'https://polygon-mainnet.g.alchemy.com/v2/test-key'
+    )
+    expect(getRpcUrl('11155111')).toBe(
+      'https://eth-sepolia.g.alchemy.com/v2/test-key'
+    )
+    expect(getRpcUrl('80002')).toBe(
+      'https://polygon-amoy.g.alchemy.com/v2/test-key'
+    )
+
+    for (const [id, value] of previous) {
+      if (value) import.meta.env[`VITE_RPC_URL_${id}`] = value
+    }
+  })
+
+  it('falls back to the chain default when the Alchemy key is empty or blank', () => {
+    vi.stubEnv('VITE_RPC_URL_137', '')
+    vi.stubEnv('ALCHEMY_API_KEY', '')
+    expect(getRpcUrl('137')).toBe('https://polygon-rpc.com')
+    vi.stubEnv('ALCHEMY_API_KEY', '   ')
+    expect(getRpcUrl('137')).toBe('https://polygon-rpc.com')
+  })
+
+  it('ignores Alchemy for a chain it does not host', () => {
+    vi.stubEnv('ALCHEMY_API_KEY', 'test-key')
+    expect(getRpcUrl('999')).toBeNull()
   })
 
   it('returns null for unrecognised chain', () => {
@@ -260,6 +308,45 @@ describe('getTemplateSourceUrl', () => {
 
   it('returns undefined for unrecognised document', () => {
     expect(getTemplateSourceUrl({ foo: 'bar' })).toBeUndefined()
+  })
+
+  describe('with an INLINE_HTML_TEMPLATE entry', () => {
+    const inlineEntry = { type: 'INLINE_HTML_TEMPLATE', template: 'H4sIAAAA' }
+    const urlEntry = {
+      id: 'https://generic-templates.tradetrust.io',
+      type: 'EMBEDDED_RENDERER',
+      templateName: 'BILL_OF_LADING',
+    }
+
+    beforeEach(() => {
+      vi.mocked(trustvc.vc.isSignedDocument).mockReturnValue(true)
+    })
+
+    it('returns the URL-based fallback when the inline entry comes first', () => {
+      const doc = { renderMethod: [inlineEntry, urlEntry] }
+      expect(getTemplateSourceUrl(doc)).toBe(
+        'https://generic-templates.tradetrust.io'
+      )
+    })
+
+    it('returns the URL-based fallback when the inline entry comes second', () => {
+      const doc = { renderMethod: [urlEntry, inlineEntry] }
+      expect(getTemplateSourceUrl(doc)).toBe(
+        'https://generic-templates.tradetrust.io'
+      )
+    })
+
+    it('returns undefined when the inline entry is the only one', () => {
+      expect(
+        getTemplateSourceUrl({ renderMethod: [inlineEntry] })
+      ).toBeUndefined()
+    })
+
+    it('keeps the original first-entry lookup for documents without one', () => {
+      // No `type`, so the inline-aware lookup would skip it; legacy behaviour returns it.
+      const doc = { renderMethod: { id: 'https://legacy.example.com' } }
+      expect(getTemplateSourceUrl(doc)).toBe('https://legacy.example.com')
+    })
   })
 })
 
@@ -427,5 +514,30 @@ describe('isValidAttachmentData', () => {
   it('returns true for non-PDF mime types with valid base64', () => {
     const validBase64 = btoa('some image data here')
     expect(isValidAttachmentData(validBase64, 'image/png')).toBe(true)
+  })
+})
+
+describe('toSafeHttpUrl', () => {
+  it('returns http(s) URLs', () => {
+    expect(toSafeHttpUrl('https://renderer.example.com/a?b=1')).toBe(
+      'https://renderer.example.com/a?b=1'
+    )
+    expect(toSafeHttpUrl('http://localhost:3000/')).toBe(
+      'http://localhost:3000/'
+    )
+  })
+
+  it('rejects script, data and other schemes', () => {
+    expect(toSafeHttpUrl('javascript:alert(1)')).toBeUndefined()
+    expect(toSafeHttpUrl(' JavaScript:alert(1)')).toBeUndefined()
+    expect(toSafeHttpUrl('data:text/html,<script>1</script>')).toBeUndefined()
+    expect(toSafeHttpUrl('ftp://example.com')).toBeUndefined()
+  })
+
+  it('rejects unparseable and non-string values', () => {
+    expect(toSafeHttpUrl('not a url')).toBeUndefined()
+    expect(toSafeHttpUrl('')).toBeUndefined()
+    expect(toSafeHttpUrl(undefined)).toBeUndefined()
+    expect(toSafeHttpUrl({ url: 'https://x.io' })).toBeUndefined()
   })
 })

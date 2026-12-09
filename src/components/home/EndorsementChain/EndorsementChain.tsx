@@ -79,6 +79,41 @@ interface HistoryChain {
   remark?: string
 }
 
+// An empty or zero address falls back to the last known party.
+const pickAddress = (value?: string, fallback = '') => {
+  if (!value || /^0x0{40}$/i.test(value)) return fallback || undefined
+  return value
+}
+
+interface LastParties {
+  owner: string
+  holder: string
+}
+
+// Owner/holder to show for one event; updates `last` for the events after it.
+// eBoE shred: keep last owner/holder. Classic ETR shred: leave blank.
+const resolveParties = (
+  event: EndorsementChain[number],
+  isShred: boolean,
+  isObligation: boolean,
+  last: LastParties
+): { beneficiary?: string; holder?: string } => {
+  if (isShred && !isObligation) {
+    last.owner = ''
+    last.holder = ''
+    return { beneficiary: undefined, holder: undefined }
+  }
+  const beneficiary = pickAddress(event.owner, last.owner)
+  const holder = pickAddress(event.holder, last.holder)
+  if (beneficiary) last.owner = beneficiary
+  if (holder) last.holder = holder
+  if (isShred) {
+    last.owner = ''
+    last.holder = ''
+  }
+  return { beneficiary, holder }
+}
+
 const getHistoryChain = (
   endorsementChain?: EndorsementChain,
   isObligation = false
@@ -86,40 +121,19 @@ const getHistoryChain = (
   const historyChain: HistoryChain[] = []
   // Carry forward last known owner/holder so transfer/status rows match classic ETR
   // (SDK events often only set the party that changed).
-  let lastOwner = ''
-  let lastHolder = ''
+  const last: LastParties = { owner: '', holder: '' }
 
   endorsementChain?.forEach(endorsementChainEvent => {
     const isShred =
       endorsementChainEvent.type === 'RETURN_TO_ISSUER_ACCEPTED' ||
       endorsementChainEvent.type === 'SURRENDER_ACCEPTED'
 
-    const pick = (value?: string, fallback = '') => {
-      if (!value || /^0x0{40}$/i.test(value)) return fallback || undefined
-      return value
-    }
-
-    // eBoE shred: keep last owner/holder. Classic ETR shred: leave blank.
-    const beneficiary =
-      isShred && !isObligation
-        ? undefined
-        : pick(endorsementChainEvent.owner, lastOwner)
-    const holder =
-      isShred && !isObligation
-        ? undefined
-        : pick(endorsementChainEvent.holder, lastHolder)
-
-    if (isShred && !isObligation) {
-      lastOwner = ''
-      lastHolder = ''
-    } else {
-      if (beneficiary) lastOwner = beneficiary
-      if (holder) lastHolder = holder
-      if (isShred) {
-        lastOwner = ''
-        lastHolder = ''
-      }
-    }
+    const { beneficiary, holder } = resolveParties(
+      endorsementChainEvent,
+      isShred,
+      isObligation,
+      last
+    )
 
     const timestamp = endorsementChainEvent.timestamp
     const hash = endorsementChainEvent.transactionHash
@@ -204,7 +218,10 @@ const getHistoryChain = (
           remark,
         })
         break
+      // A mint should arrive as INITIAL after the SDK fix; STATUS_INITIALIZED is shown
+      // the same way, like an ETR issue.
       case 'INITIAL':
+      case 'STATUS_INITIALIZED':
         historyChain.push({
           action: ActionType.INITIAL,
           isNewBeneficiary: showOwner,
@@ -241,39 +258,28 @@ const getHistoryChain = (
         })
         break
       case 'REJECT_TRANSFER_OWNERS':
-        historyChain.push({
-          action: ActionType.REJECT_TRANSFER_HOLDER,
-          isNewBeneficiary: showOwner,
-          isNewHolder: showHolder,
-          beneficiary,
-          holder,
-          timestamp,
-          hash,
-          remark,
-        })
-        historyChain.push({
-          action: ActionType.REJECT_TRANSFER_BENEFICIARY,
-          isNewBeneficiary: showOwner,
-          isNewHolder: showHolder,
-          beneficiary,
-          holder,
-          timestamp,
-          hash,
-          remark,
-        })
-        break
-      case 'STATUS_INITIALIZED':
-        // Mint should come through as INITIAL after SDK fix; if not, still show like ETR issue.
-        historyChain.push({
-          action: ActionType.INITIAL,
-          isNewBeneficiary: showOwner,
-          isNewHolder: showHolder,
-          beneficiary,
-          holder,
-          timestamp,
-          hash,
-          remark,
-        })
+        historyChain.push(
+          {
+            action: ActionType.REJECT_TRANSFER_HOLDER,
+            isNewBeneficiary: showOwner,
+            isNewHolder: showHolder,
+            beneficiary,
+            holder,
+            timestamp,
+            hash,
+            remark,
+          },
+          {
+            action: ActionType.REJECT_TRANSFER_BENEFICIARY,
+            isNewBeneficiary: showOwner,
+            isNewHolder: showHolder,
+            beneficiary,
+            holder,
+            timestamp,
+            hash,
+            remark,
+          }
+        )
         break
       case 'STATUS_ACCEPTED':
         historyChain.push({
@@ -325,6 +331,7 @@ const getHistoryChain = (
 
 const CheckIcon = () => (
   <svg
+    aria-hidden="true"
     width="28"
     height="28"
     viewBox="0 0 28 28"

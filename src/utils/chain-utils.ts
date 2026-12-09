@@ -12,17 +12,18 @@ import { CHAIN_ID, chainInfo, encrypt } from '@trustvc/trustvc'
  * Throws UnsupportedNetworkError if chain ID is not supported.
  * @param chainId Chain ID of network
  */
+/** Anything a chain id arrives as: the enum, a number, or a numeric/hex string. */
+export type ChainIdInput = CHAIN_ID | number | string
+
 /** Normalize ethers/MetaMask chain ids (number | hex | string) to SDK CHAIN_ID strings. */
-export const toChainId = (chainId: CHAIN_ID | number | string): CHAIN_ID => {
+export const toChainId = (chainId: ChainIdInput): CHAIN_ID => {
   if (typeof chainId === 'string' && chainId.startsWith('0x')) {
-    return String(parseInt(chainId, 16)) as CHAIN_ID
+    return String(Number.parseInt(chainId, 16)) as CHAIN_ID
   }
   return String(chainId) as CHAIN_ID
 }
 
-export const getChainInfo = (
-  chainId: CHAIN_ID | number | string
-): chainInfo => {
+export const getChainInfo = (chainId: ChainIdInput): chainInfo => {
   const res = ChainInfo[toChainId(chainId)]
   // if (!res) throw new UnsupportedNetworkError(chainId)
   return res
@@ -72,11 +73,11 @@ export const getSupportedChainInfo = (): chainInfo[] => {
  * @param chainId Chain ID of target network
  */
 export const walletSwitchChain = async (
-  chainId: CHAIN_ID | number | string
+  chainId: ChainIdInput
 ): Promise<void> => {
   const normalized = toChainId(chainId)
   const { ethereum } = window
-  if (!ethereum || !ethereum.request) return
+  if (!ethereum?.request) return
   try {
     await ethereum.request({ method: 'eth_requestAccounts' })
     await ethereum.request({
@@ -100,12 +101,10 @@ export const walletSwitchChain = async (
  * Networks with no RPC URL provided will not be added, particularly the default chains that already comes with Metamask.
  * @param chainId Chain ID of target network
  */
-export const walletAddChain = async (
-  chainId: CHAIN_ID | number | string
-): Promise<void> => {
+export const walletAddChain = async (chainId: ChainIdInput): Promise<void> => {
   const normalized = toChainId(chainId)
   const { ethereum } = window
-  if (!ethereum || !ethereum.request) return
+  if (!ethereum?.request) return
 
   const chainInfo = ChainInfo[normalized]
   if (!chainInfo) return
@@ -143,7 +142,7 @@ export const encryptRemark = (remark: string, keyId?: string): string => {
 }
 
 export const isSupportedNetwork = (
-  chainId: CHAIN_ID | number | string,
+  chainId: ChainIdInput,
   networks?: chainInfo[]
 ) => {
   return (networks ?? getSupportedChainInfo()).some(

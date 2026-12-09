@@ -9,14 +9,33 @@ import {
   vc,
   SignedVerifiableCredential,
   CHAIN_ID,
+  getRenderMethods,
 } from '@trustvc/trustvc'
 import { utils } from 'ethers'
 import { compareDesc, compareAsc } from 'date-fns'
 import { getChainInfo, getChainInfoFromNetworkName } from './chain-utils'
 
+const ALCHEMY_HOST: Record<string, string> = {
+  '1': 'eth-mainnet',
+  '137': 'polygon-mainnet',
+  '11155111': 'eth-sepolia',
+  '80002': 'polygon-amoy',
+}
+
+/** Alchemy for Ethereum and Polygon when the key is set. Same rule as the TrustVC SDK. */
+const alchemyRpcUrl = (chainId: string): string | null => {
+  const host = ALCHEMY_HOST[chainId]
+  const key = String(process.env.ALCHEMY_API_KEY ?? '').trim()
+  if (!host || !key) return null
+  return `https://${host}.g.alchemy.com/v2/${key}`
+}
+
 export const getRpcUrl = (chainId: string): string | null => {
   const chainEnvUrl = import.meta.env[`VITE_RPC_URL_${chainId}`]
   if (chainEnvUrl) return chainEnvUrl
+
+  const alchemyUrl = alchemyRpcUrl(chainId)
+  if (alchemyUrl) return alchemyUrl
 
   const chainDefaultUrl =
     SUPPORTED_CHAINS[chainId as keyof typeof SUPPORTED_CHAINS]?.rpcUrl
@@ -76,8 +95,16 @@ export interface DocumentAttachment {
 
 // ── Document helper functions ──
 
+/** Whether the document carries its own INLINE_HTML_TEMPLATE renderMethod entry. */
+export const hasInlineTemplate = (rawDocument: unknown): boolean =>
+  !!getRenderMethods(rawDocument).inlineHtmlTemplate
+
 export const getTemplateSourceUrl = (rawDocument: any): string | undefined => {
   if (vc.isSignedDocument(rawDocument) || vc.isRawDocument(rawDocument)) {
+    // An INLINE_HTML_TEMPLATE entry has no `id` and may come first, so take the URL-based
+    // entry (the fallback renderer) instead. Documents without one keep the original lookup.
+    const { inlineHtmlTemplate, renderer } = getRenderMethods(rawDocument)
+    if (inlineHtmlTemplate) return renderer?.id
     return [rawDocument.renderMethod]?.flat()?.[0]?.id
   } else if (isWrappedV2Document(rawDocument)) {
     const documentData = getDocumentData(rawDocument)
@@ -88,6 +115,23 @@ export const getTemplateSourceUrl = (rawDocument: any): string | undefined => {
     return (rawDocument as any).openAttestationMetadata?.template?.url
   }
   return undefined
+}
+
+/**
+ * Returns the URL normalised by the URL parser when it is http(s), otherwise undefined.
+ * Template URLs come from the (untrusted) document, so a `javascript:` or `data:` URL must
+ * never reach an href.
+ */
+export const toSafeHttpUrl = (value: unknown): string | undefined => {
+  if (typeof value !== 'string') return undefined
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:'
+      ? url.href
+      : undefined
+  } catch {
+    return undefined
+  }
 }
 
 export const getOpenAttestationData = (rawDocument: any): any => {
@@ -159,9 +203,16 @@ export const getAttachments = (rawDocument: any): DocumentAttachment[] => {
   return []
 }
 
+// Length of the run of `char` at the end of `str`, without a backtracking regex.
+const countTrailing = (str: string, char: string): number => {
+  let count = 0
+  while (count < str.length && str[str.length - 1 - count] === char) count++
+  return count
+}
+
 export const formatFileSize = (base64Data: string): string => {
   if (!base64Data) return ''
-  const padding = (base64Data.match(/=+$/) || [''])[0].length
+  const padding = countTrailing(base64Data, '=')
   const bytes = Math.ceil((base64Data.length * 3) / 4) - padding
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
@@ -257,7 +308,8 @@ export const isEthereumAddress = (address: string): boolean => {
 
 export const convertSecondsToMinAndSec = (seconds: number): string => {
   const sec = seconds % 60
-  return `${~~(seconds / 60)}:${sec < 10 ? `0${sec}` : sec}m`
+  const paddedSec = sec < 10 ? `0${sec}` : String(sec)
+  return `${Math.trunc(seconds / 60)}:${paddedSec}m`
 }
 
 export const getSortedByDateDesc = (items: any[]): any[] => {
@@ -299,12 +351,15 @@ export const addClassNameIfExist = (className?: string): string => {
  * @param filePath a string that represents the filePath i.e. "static/img/image.png"
  * @returns name of file i.e. "image.png"
  */
+const FILE_NAME_CHAR = /[A-Za-z0-9_.-]/
+
+// The trailing run of file-name characters (letters, digits, "_", ".", "-"), or the
+// whole path when it ends in none. Scans from the end instead of a regex, which
+// backtracked on long paths.
 export const getFileName = (filePath: string): string => {
-  return (
-    filePath.match(/[A-Za-z0-9_.-]+\.[A-Za-z0-9]+$/)?.shift() ||
-    filePath.match(/[A-Za-z0-9_.-]+$/)?.shift() ||
-    filePath
-  )
+  let start = filePath.length
+  while (start > 0 && FILE_NAME_CHAR.test(filePath[start - 1])) start--
+  return filePath.slice(start) || filePath
 }
 
 export const currentDateStr = (): string => {
@@ -346,7 +401,7 @@ export const generateFileName = ({
 }
 
 export const getFileSize = (jsonString: string): number => {
-  if (!jsonString || !jsonString?.length) return 0
+  if (!jsonString?.length) return 0
   const m = encodeURIComponent(jsonString).match(/%[89ABab]/g)
   return jsonString.length + (m ? m.length : 0)
 }
@@ -456,5 +511,6 @@ export const getCredentialFileName = (
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-  return `${base}-${slug || `credential-${index + 1}`}.json`
+  const name = slug || `credential-${index + 1}`
+  return `${base}-${name}.json`
 }
