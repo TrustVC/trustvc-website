@@ -63,6 +63,14 @@ const gatedChunk =
     return (await importOriginal()) as object
   }
 
+// loadPage() imports the page after vi.resetModules(), so the first test to
+// call it used to pay for transforming the page's whole module graph inside
+// its 5 s test timeout (1.4 s locally, over 5 s on a loaded CI runner). Load
+// the graph once here, at collection, which has no test timeout; resetModules
+// clears the module registry but keeps the transform cache, so every test's
+// fresh import is then cheap.
+await import('./index')
+
 const loadPage = async () => {
   vi.resetModules()
   vi.doMock('./components/NewsDetailBody', gatedChunk())
