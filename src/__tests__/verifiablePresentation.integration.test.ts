@@ -3,7 +3,7 @@
 // Real verification of a Verifiable Presentation — no mocks. Runs under the node
 // environment because ECDSA verification needs real WebCrypto; under jsdom the holder
 // proof fails to verify and every assertion here would be meaningless.
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest'
 import {
   verifyDocument,
   vc,
@@ -50,6 +50,17 @@ import credentialNoHolderVp from './__fixtures__/w3c/presentations/invalid/crede
 import credentialSuspendedVp from './__fixtures__/w3c/presentations/invalid/credential_suspended.json'
 import credentialStatusUnreachableVp from './__fixtures__/w3c/presentations/invalid/credential_status_unreachable.json'
 import credentialStatusUnsupportedVp from './__fixtures__/w3c/presentations/invalid/credential_status_unsupported.json'
+
+// Pin `Date` to 2026-12-01 (timers and network stay real). The not-yet-valid fixtures are signed
+// with validFrom 2027-01-01 (credential) and 2030-01-01 (presentation) and cannot be edited, so
+// against the real clock those cases would start failing on 2027-01-01.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-01T00:00:00Z'))
+})
+afterAll(() => {
+  vi.useRealTimers()
+})
 
 /**
  * Cases that reach the internet — resolving a hosted DID document, fetching a revocation

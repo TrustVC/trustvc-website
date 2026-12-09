@@ -138,7 +138,9 @@ invalid/  presentation: expired · not_yet_valid · date_invalid · empty · pro
 
 These are **signed artifacts**: they cannot be hand-edited, because any edit invalidates the
 proof. Regenerate them with the CLI's `tests/fixtures/vp/generate.cjs` and copy them across.
-Expiry windows are either in the past or 2999, so nothing rots.
+Expiry windows are either in the past or 2999, but the not-yet-valid fixtures are signed with
+`validFrom` 2027-01-01 (credential) and 2030-01-01 (presentation). The integration test pins
+`Date` to 2026-12-01 so they stay not-yet-valid; keep that pin when adding date-sensitive cases.
 
 `credential_revoked`, `credential_status_unreachable` and `unresolvable_issuer` need **network**
 (a status-list fetch, a DID resolution attempt); so do the `didweb_issuer` cases. Label such
