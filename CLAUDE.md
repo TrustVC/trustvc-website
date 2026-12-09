@@ -96,41 +96,27 @@ drop file → loadDocument (useVerify.ts)
 own `failureMessage` is used unless a rule supplies an override, so **only write copy where no
 existing message conveys the cause** — there is no EXPIRED type, for instance.
 
-### `PRESENTATION_FAILURES` — order is behaviour, not style
+### Presentation failures: trustvc owns the copy
 
-trustvc's `errorMessageHandling` was written for OpenAttestation: it maps any invalid
-DOCUMENT_INTEGRITY to HASH, so every presentation failure came out as "Document has been tampered
-with". This repo matches on the verifier's **reason text** instead, in an ordered list where the
-first match wins. Three orderings are load-bearing:
+For a presentation, both the error type and the sentence the user reads come from trustvc:
+`getErrorTypeFromFragments` and `getErrorMessageFromFragments` call `getVerificationError`, which
+keys off the stable `reason.code` each VP fragment carries and returns copy already resolved.
+**This repo writes no presentation copy.** It used to — an ordered `PRESENTATION_FAILURES` regex
+table over the verifier's English reason text, plus `credentialsAtFault()` to name the credential
+— and that broke quietly whenever a trustvc release reworded a reason. Both are gone; do not
+reintroduce local matching on `reason.message`. A wrong or missing presentation message is a
+trustvc change (its `CODE_PRIORITY`, `CODE_TO_TYPE` and catalogue), not a fix here.
 
-- **Embedded-credential failures before presentation-level ones.** `Presentation has expired
-(validUntil …)` and `Embedded credential at index 0 has expired (validUntil …)` both contain
-  "has expired". A single `/has expired/` rule catches the credential case and tells the user to
-  ask the holder to present again — advice that **can never work**, because only the issuer can
-  reissue a credential. An expired presentation is the holder's to fix; an expired credential is
-  the issuer's. Opposite remedies, so they must never share copy.
-- **Issuer resolution before tampering.** Verifying an embedded credential's signature needs its
-  issuer's public key, so an unpublished did:web _also_ fails integrity — with a raw TypeError,
-  `Cannot read properties of null (reading 'verificationMethod')`. Matched the other way round, a
-  perfectly intact document is reported as tampered with. Root cause beats symptom.
-- **Revocation before tampering**, for the same reason: it is the more actionable answer, and the
-  realistic case (revoked upstream after signing) leaves the proof intact anyway.
+**The call is gated on `getPresentationFailure`.** For anything that is NOT a presentation,
+`getVerificationError` falls through to `errorMessageHandling`, which would pre-empt the
+OpenAttestation rules below it — the verbatim token-registry reasons among them, which exist
+because `errorMessageHandling` gets those cases wrong. Calling it unconditionally turned an
+unminted token into "Whoops! It's not you, it's us"; the `useVerify` tests catch this.
 
-### Naming the credential at fault
-
-Copy that blames an embedded credential uses `credentialsAtFault()`, which produces
-`Credential 2 ("BILL OF LADING")` — **position and label together**. Each alone is wrong:
-
-- Position alone names nothing on screen: real documents label their tabs by template or type
-  ("CHAFTA COO", "BILL OF LADING") and only fall back to `Credential N` when a credential has
-  neither. The verifier's own zero-based `index 1` is worse.
-- Label alone is ambiguous: `CredentialTabs` renders the label with no disambiguation, so two
-  bills of lading in one presentation give two identical tabs.
-
-Reasons carry indices in several shapes (`at index 0`, `index 0 (did:web:…)`, `at index 0, 2`) and
-sometimes several at once, so every `\bindex (\d+)` is collected. `getErrorMessageFromFragments`
-takes the document as an optional second argument purely so the label can be looked up; without
-it the copy degrades to the position rather than naming the wrong thing.
+`getErrorMessageFromFragments` takes the document as an optional second argument and passes it
+through, so copy that blames an embedded credential names it as the tabs label it —
+`Credential 2 ("BILL OF LADING")`, position and label together. Without the document it degrades
+to the position alone rather than naming the wrong thing.
 
 **Never let raw verifier wording reach the user** — no `validUntil`, no `did:key:…`, no
 `Cannot read properties`. The integration test asserts this for every fixture.
@@ -143,16 +129,24 @@ and the filename says how.
 
 ```text
 valid/    single_credential · two_credentials · mixed_suites · didweb_issuer · with_attachments
-invalid/  presentation_expired · credential_expired · credential_revoked
-          holder_mismatch · tampered_credential · unresolvable_issuer · unsigned
+invalid/  presentation: expired · not_yet_valid · date_invalid · empty · proof_incomplete
+                        tampered_presentation · holder_mismatch · unsigned
+          credential:   expired · not_yet_valid · date_invalid · no_holder · revoked · suspended
+                        status_unreachable · status_unsupported · tampered_credential
+                        unresolvable_issuer
 ```
 
 These are **signed artifacts**: they cannot be hand-edited, because any edit invalidates the
 proof. Regenerate them with the CLI's `tests/fixtures/vp/generate.cjs` and copy them across.
-Expiry windows are either in the past or 2999, so nothing rots.
+Expiry windows are either in the past or 2999, but the not-yet-valid fixtures are signed with
+`validFrom` 2027-01-01 (credential) and 2030-01-01 (presentation). The integration test pins
+`Date` to 2026-12-01 so they stay not-yet-valid; keep that pin when adding date-sensitive cases.
 
-`credential_revoked` and `unresolvable_issuer` need **network** (a status-list fetch, a DID
-resolution attempt); so do the `didweb_issuer` cases. Label such tests, as the existing ones do.
+`credential_revoked`, `credential_status_unreachable` and `unresolvable_issuer` need **network**
+(a status-list fetch, a DID resolution attempt); so do the `didweb_issuer` cases. Label such
+tests, as the existing ones do. `credential_suspended` fetches its status list from
+`http://localhost:5174/statuslist/suspension.json` (`public/statuslist/`), so it needs the dev
+server running on :5174 — `ci.yml` starts `vite` on :5174 before `test:coverage` for this.
 
 **Assert fixtures through `verifyDocument`, not hand-built fragments.** Hand-built fragment sets
 pin the copy mapping but not the verifier wording it depends on — trustvc can reword a reason and
@@ -161,8 +155,9 @@ the real-document half is what actually guards the bug.
 
 ## Gotchas (hard-won — add to this list)
 
-- **`@trustvc/trustvc` is pinned EXACTLY** (`"2.16.0-beta.6"`, no caret). `npm install` adds a
-  caret by default; remove it. A caret on a prerelease would drift to `2.16.0` final and beyond.
+- **`@trustvc/trustvc` is a caret range on a prerelease** (`"^2.16.0-beta.13"`), so it can drift
+  to a newer beta or to `2.16.0` final. Presentation copy now comes from the library, so a bump
+  can change what users are told: re-run the integration test when changing it.
 - **The 2.16 beta line lagged the fix that matters here.** `2.15.2` moved the embedded-credential
   temporal check into DOCUMENT_STATUS; `2.16.0-beta.3` predates it and reports the same failure as
   DOCUMENT_INTEGRITY, which is what made an expired credential look like tampering.
