@@ -819,7 +819,7 @@ describe('VerifyResult', () => {
       expect(screen.queryByTestId('document-renderer')).not.toBeInTheDocument()
       expect(screen.getByText('Presented by:')).toBeInTheDocument()
       expect(
-        screen.getByText("Presenter's identity has been identified")
+        screen.getByText('Presenter has been identified')
       ).toBeInTheDocument()
       expect(
         screen.getByText('Presentation has not been tampered with')
