@@ -63,7 +63,6 @@ describe('AssetManagementForm', () => {
     prevHolder: '0x1111111111111111111111111111111111111111',
     account: '0x1234567890123456789012345678901234567890',
     formAction: AssetManagementActions.None,
-    tokenRegistryAddress: '0xTokenRegistry',
     onSetFormAction: mockOnSetFormAction,
     isRestorer: false,
     isAcceptor: false,

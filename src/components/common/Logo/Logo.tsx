@@ -5,14 +5,15 @@ interface LogoProps {
   isDarkMode: boolean
 }
 
-const Logo = ({ isDarkMode }: LogoProps) => {
+const Logo = ({ isDarkMode }: Readonly<LogoProps>) => {
   const id = useId()
   const gradientId = `logo-gradient-${id}`
 
   return (
     <div className="p-4 overflow-visible">
-      <Link to="/" className="logo-wrapper">
+      <Link to="/" className="logo-wrapper" aria-label="TrustVC home">
         <svg
+          aria-hidden="true"
           className="logo-icon"
           width="78"
           height="32"
@@ -39,6 +40,7 @@ const Logo = ({ isDarkMode }: LogoProps) => {
           </defs>
         </svg>
         <svg
+          aria-hidden="true"
           className={`logo-text ${isDarkMode ? 'logo-dark' : 'logo-light'}`}
           width="114"
           height="24"

@@ -15,7 +15,7 @@ export function FieldError({
   containerClassName,
   textClassName,
   iconClassName,
-}: FieldErrorProps) {
+}: Readonly<FieldErrorProps>) {
   return (
     <p
       id={id}

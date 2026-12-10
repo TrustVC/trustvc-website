@@ -9,7 +9,7 @@ const SubmitButton = ({
   isDarkMode,
   isSubmitting,
   isDisabled,
-}: SubmitButtonProps) => {
+}: Readonly<SubmitButtonProps>) => {
   const baseClasses = 'submit-button'
   const themeClasses = isDarkMode ? 'bg-primary-60' : 'bg-primary-50'
   const disabled = isSubmitting || isDisabled

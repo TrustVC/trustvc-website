@@ -4,7 +4,7 @@ type ToolkitHeroProps = {
   isDarkMode: boolean
 }
 
-const ToolkitHero = ({ isDarkMode }: ToolkitHeroProps) => (
+const ToolkitHero = ({ isDarkMode }: Readonly<ToolkitHeroProps>) => (
   <section className="text-center pt-6 pb-4">
     <h1 className="font-urbanist font-bold not-italic text-[4rem] max-sm:text-[2.5rem] leading-[112%] text-center px-2">
       <span

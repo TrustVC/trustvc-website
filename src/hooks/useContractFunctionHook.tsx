@@ -24,9 +24,9 @@ import {
   rejectTransferOwnersObligationRegistry,
   acceptReturnedObligationRegistry,
   rejectReturnedObligationRegistry,
+  TypedContractMethod,
 } from '@trustvc/trustvc'
 import { TitleEscrow, TradeTrustToken } from '../types'
-import { TypedContractMethod } from '@trustvc/trustvc'
 import { useDocumentContext } from '../components/common/contexts/DocumentContext'
 
 const METAMASK_NUMERIC_CODES: Record<number, string> = {

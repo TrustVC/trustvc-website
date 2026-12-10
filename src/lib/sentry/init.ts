@@ -39,7 +39,7 @@ export const initSentry = (): void => {
 
   if (typeof window !== 'undefined' && environment !== 'production') {
     ;(window as TrustVCSentryTestWindow).__trustvcSentryTest = () => {
-      import('./capture').then(({ triggerSentryTestError }) => {
+      void import('./capture').then(({ triggerSentryTestError }) => {
         triggerSentryTestError()
       })
     }

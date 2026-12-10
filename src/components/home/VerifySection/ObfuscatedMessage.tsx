@@ -23,7 +23,7 @@ export const ObfuscatedMessage: FunctionComponent<ObfuscatedMessageProps> = ({
         if (!cancelled) setIsDocumentObfuscated(false)
       }
     }
-    checkObfuscation()
+    void checkObfuscation()
     return () => {
       cancelled = true
     }

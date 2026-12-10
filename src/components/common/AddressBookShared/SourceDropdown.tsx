@@ -7,6 +7,12 @@ interface SourceDropdownProps {
   isDarkMode: boolean
 }
 
+// The selected option is tinted; the others stay transparent.
+const getOptionBackground = (isSelected: boolean, isDarkMode: boolean) => {
+  if (!isSelected) return 'transparent'
+  return isDarkMode ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)'
+}
+
 const SourceDropdown: React.FC<SourceDropdownProps> = ({
   selectedSource,
   resolvers,
@@ -35,10 +41,9 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
       const selectedIndex = ['local', ...resolvers.map(r => r.name)].indexOf(
         selectedSource
       )
-      setFocusedIndex(selectedIndex >= 0 ? selectedIndex : 0)
+      setFocusedIndex(Math.max(selectedIndex, 0))
       setTimeout(
-        () =>
-          optionRefs.current[selectedIndex >= 0 ? selectedIndex : 0]?.focus(),
+        () => optionRefs.current[Math.max(selectedIndex, 0)]?.focus(),
         0
       )
     } else {
@@ -84,8 +89,11 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
   const hasResolvers = resolvers.length > 0
 
   return (
+    // Not itself interactive: it catches arrow / Enter / Escape keys bubbling up
+    // from the trigger button and the options, hence role="presentation".
     <div
       ref={dropdownRef}
+      role="presentation"
       className="flex-1 min-w-0 min-h-[32px] p-1 relative rounded-lg flex items-center"
       onKeyDown={handleKeyDown}
     >
@@ -117,6 +125,7 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
           </span>
         </div>
         <svg
+          aria-hidden="true"
           width="8"
           height="32"
           viewBox="0 0 8 32"
@@ -133,6 +142,7 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
           <div className="min-w-[32px] min-h-[32px] p-0.5 overflow-hidden rounded-md flex justify-center items-center">
             <div className="p-1 flex justify-center items-center">
               <svg
+                aria-hidden="true"
                 width="16"
                 height="16"
                 viewBox="0 0 16 16"
@@ -179,12 +189,10 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
             className="w-full px-3 py-2 text-left font-avenir font-medium text-[14px] leading-[21.7px] transition-colors duration-150"
             style={{
               color: isDarkMode ? '#C8CDD3' : '#1E2026',
-              background:
-                selectedSource === 'local'
-                  ? isDarkMode
-                    ? 'rgba(255, 255, 255, 0.08)'
-                    : 'rgba(0, 0, 0, 0.04)'
-                  : 'transparent',
+              background: getOptionBackground(
+                selectedSource === 'local',
+                isDarkMode
+              ),
               fontWeight: selectedSource === 'local' ? '700' : '500',
             }}
             onMouseEnter={e => {
@@ -214,12 +222,10 @@ const SourceDropdown: React.FC<SourceDropdownProps> = ({
               className="w-full px-3 py-2 text-left font-avenir font-medium text-[14px] leading-[21.7px] transition-colors duration-150"
               style={{
                 color: isDarkMode ? '#C8CDD3' : '#1E2026',
-                background:
-                  selectedSource === r.name
-                    ? isDarkMode
-                      ? 'rgba(255, 255, 255, 0.08)'
-                      : 'rgba(0, 0, 0, 0.04)'
-                    : 'transparent',
+                background: getOptionBackground(
+                  selectedSource === r.name,
+                  isDarkMode
+                ),
                 fontWeight: selectedSource === r.name ? '700' : '500',
               }}
               onMouseEnter={e => {

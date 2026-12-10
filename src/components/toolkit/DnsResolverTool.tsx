@@ -15,7 +15,7 @@ type DnsResolverToolProps = {
   isDarkMode: boolean
 }
 
-const DnsResolverTool = ({ isDarkMode }: DnsResolverToolProps) => {
+const DnsResolverTool = ({ isDarkMode }: Readonly<DnsResolverToolProps>) => {
   const [domain, setDomain] = useState('')
   const [status, setStatus] = useState<DnsLookupStatus>('idle')
   const [result, setResult] = useState<DnsLookupResult | null>(null)

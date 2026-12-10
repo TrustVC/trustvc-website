@@ -59,17 +59,18 @@ export const Connected: React.FC<ConnectedProps> = ({
     return () => window.removeEventListener('resize', updateDisplayedAccount)
   }, [updateDisplayedAccount])
 
-  const handleActiveWalletClicked = async () => {
-    if (openConnectToBlockchainModel) {
-      showOverlay(<ConnectToBlockchainModel onClose={closeOverlay} />)
-    } else if (account) {
-      try {
-        await navigator.clipboard.writeText(account)
-        setTooltipMessage('Copied!')
-        setIsTooltipOpen(true)
-      } catch (err) {
-        console.error('Failed to copy: ', err)
-      }
+  const openConnectModal = () => {
+    showOverlay(<ConnectToBlockchainModel onClose={closeOverlay} />)
+  }
+
+  const copyAccount = async () => {
+    if (!account) return
+    try {
+      await navigator.clipboard.writeText(account)
+      setTooltipMessage('Copied!')
+      setIsTooltipOpen(true)
+    } catch (err) {
+      console.error('Failed to copy: ', err)
     }
   }
 
@@ -94,7 +95,7 @@ export const Connected: React.FC<ConnectedProps> = ({
         ref={tooltipRef}
         data-tooltip-id="active-wallet-tooltip"
         data-tooltip-content={tooltipMessage}
-        onClick={handleActiveWalletClicked}
+        onClick={openConnectToBlockchainModel ? openConnectModal : copyAccount}
         data-testid="activeWallet"
         className={`connected-wallet-container ${
           withCardLayout ? 'with-shadow' : ''

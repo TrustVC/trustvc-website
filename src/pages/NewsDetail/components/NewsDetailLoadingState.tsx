@@ -6,7 +6,7 @@ interface NewsDetailLoadingStateProps {
 
 const NewsDetailLoadingState = ({
   isDarkMode,
-}: NewsDetailLoadingStateProps) => {
+}: Readonly<NewsDetailLoadingStateProps>) => {
   const lineBg = isDarkMode ? 'bg-[#3D444D]' : 'bg-[#DEE4E9]'
   const imgBg = isDarkMode ? 'bg-[#2A313B]' : 'bg-[#E6EBFF]'
 

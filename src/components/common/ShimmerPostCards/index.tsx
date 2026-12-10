@@ -3,18 +3,27 @@ interface ShimmerPostCardsProps {
   isDarkMode: boolean
 }
 
-const ShimmerPostCards = ({ count = 4, isDarkMode }: ShimmerPostCardsProps) => {
+const ShimmerPostCards = ({
+  count = 4,
+  isDarkMode,
+}: Readonly<ShimmerPostCardsProps>) => {
   const imgBg = isDarkMode ? 'bg-[#2A313B]' : 'bg-[#E6EBFF]'
   const lineBg = isDarkMode ? 'bg-[#36404D]' : 'bg-[#DCE3EA]'
   const cardBg = isDarkMode
     ? 'bg-[#1E2026]/80 border-[#3D444D]'
     : 'bg-white/80 border-[#DEE4E9]'
 
+  // Identical placeholders that never reorder; each gets a fixed id as its key.
+  const cardIds = Array.from(
+    { length: count },
+    (_, index) => `shimmer-post-card-${index}`
+  )
+
   return (
     <>
-      {Array.from({ length: count }).map((_, index) => (
+      {cardIds.map(cardId => (
         <div
-          key={`shimmer-post-card-${index}`}
+          key={cardId}
           className={`rounded-2xl overflow-hidden border animate-pulse ${cardBg}`}
         >
           {/* Image with category chip overlay */}

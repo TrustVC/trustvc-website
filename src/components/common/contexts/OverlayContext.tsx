@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react'
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  ReactNode,
+} from 'react'
 
 interface OverlayContextType {
   overlayContent: ReactNode | null
@@ -30,26 +37,29 @@ export const OverlayProvider: React.FC<OverlayProviderProps> = ({
   const [overlayContent, setOverlayContent] = useState<ReactNode | null>(null)
   const [isOverlayVisible, setOverlayVisible] = useState(false)
 
-  const showOverlay = (content: ReactNode) => {
+  const showOverlay = useCallback((content: ReactNode) => {
     setOverlayContent(content)
     setOverlayVisible(true)
-  }
+  }, [])
 
-  const closeOverlay = () => {
+  const closeOverlay = useCallback(() => {
     setOverlayVisible(false)
     setOverlayContent(null)
-  }
+  }, [])
+
+  const value = useMemo(
+    () => ({
+      overlayContent,
+      isOverlayVisible,
+      showOverlay,
+      closeOverlay,
+      setOverlayVisible,
+    }),
+    [overlayContent, isOverlayVisible, showOverlay, closeOverlay]
+  )
 
   return (
-    <OverlayContext.Provider
-      value={{
-        overlayContent,
-        isOverlayVisible,
-        showOverlay,
-        closeOverlay,
-        setOverlayVisible,
-      }}
-    >
+    <OverlayContext.Provider value={value}>
       {children}
       {isOverlayVisible && overlayContent && (
         <div className="overlay-container">{overlayContent}</div>

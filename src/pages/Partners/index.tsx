@@ -15,7 +15,14 @@ interface PartnersProps {
   isDarkMode: boolean
 }
 
-const Partners = ({ isDarkMode }: PartnersProps) => {
+const getCategoryButtonClassName = (isActive: boolean, isDarkMode: boolean) => {
+  if (isActive) return 'bg-primary-60 text-white'
+  return isDarkMode
+    ? 'bg-neutral-20/40 text-neutral-50 hover:text-neutral-60'
+    : 'bg-neutral-60/60 text-[#30333B] hover:text-neutral-10'
+}
+
+const Partners = ({ isDarkMode }: Readonly<PartnersProps>) => {
   const [activeCategory, setActiveCategory] = useState('All')
 
   const filtered =
@@ -60,11 +67,7 @@ const Partners = ({ isDarkMode }: PartnersProps) => {
               onClick={() => setActiveCategory(cat)}
               className={clsx(
                 'px-4 py-2 rounded-lg font-bold text-sm font-avenir transition-colors',
-                activeCategory === cat
-                  ? 'bg-primary-60 text-white'
-                  : isDarkMode
-                    ? 'bg-neutral-20/40 text-neutral-50 hover:text-neutral-60'
-                    : 'bg-neutral-60/60 text-[#30333B] hover:text-neutral-10'
+                getCategoryButtonClassName(activeCategory === cat, isDarkMode)
               )}
             >
               {cat}

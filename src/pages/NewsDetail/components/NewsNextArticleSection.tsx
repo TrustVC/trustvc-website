@@ -17,7 +17,7 @@ const NewsNextArticleSection = ({
   nextArticleImageUrl,
   nextPublishedDateLabel,
   nextArticleReadTime,
-}: NewsNextArticleSectionProps) => {
+}: Readonly<NewsNextArticleSectionProps>) => {
   return (
     <div className="news-next-container mt-12 w-full rounded-2xl p-5 sm:p-7 border border-[#A9B2BB54] bg-cover bg-center">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
@@ -99,7 +99,7 @@ const NewsNextArticleSection = ({
                     {nextArticle.subtitle || getBodyText(nextArticle.body)}
                   </div>
                   <div className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#5B5BB3]">
-                    Read More
+                    <span>Read More</span>
                     <img
                       src="/images/networks/forward.svg"
                       alt=""

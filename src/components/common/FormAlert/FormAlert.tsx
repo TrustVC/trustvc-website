@@ -4,7 +4,21 @@ interface FormAlertProps {
   success?: string | null
 }
 
-const FormAlert = ({ isDarkMode, error, success }: FormAlertProps) => {
+const getAlertClassName = (
+  error: string | null | undefined,
+  isDarkMode: boolean
+) => {
+  if (error) return 'form-alert-error'
+  return isDarkMode
+    ? 'border border-emerald-400/30 text-emerald-200 bg-emerald-400/10'
+    : 'border border-emerald-500/25 text-emerald-700 bg-emerald-50'
+}
+
+const FormAlert = ({
+  isDarkMode,
+  error,
+  success,
+}: Readonly<FormAlertProps>) => {
   const message = error || success
   if (!message) return null
 
@@ -13,13 +27,7 @@ const FormAlert = ({ isDarkMode, error, success }: FormAlertProps) => {
       role={error ? 'alert' : 'status'}
       aria-live={error ? 'assertive' : 'polite'}
       aria-atomic="true"
-      className={`form-alert w-full px-4 py-3 rounded-lg text-sm font-medium font-urbanist flex items-start gap-2 ${
-        error
-          ? 'form-alert-error'
-          : isDarkMode
-            ? 'border border-emerald-400/30 text-emerald-200 bg-emerald-400/10'
-            : 'border border-emerald-500/25 text-emerald-700 bg-emerald-50'
-      }`}
+      className={`form-alert w-full px-4 py-3 rounded-lg text-sm font-medium font-urbanist flex items-start gap-2 ${getAlertClassName(error, isDarkMode)}`}
     >
       {error && (
         <img

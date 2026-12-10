@@ -117,6 +117,23 @@ export const getTemplateSourceUrl = (rawDocument: any): string | undefined => {
   return undefined
 }
 
+/**
+ * Returns the URL normalised by the URL parser when it is http(s), otherwise undefined.
+ * Template URLs come from the (untrusted) document, so a `javascript:` or `data:` URL must
+ * never reach an href.
+ */
+export const toSafeHttpUrl = (value: unknown): string | undefined => {
+  if (typeof value !== 'string') return undefined
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:'
+      ? url.href
+      : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export const getOpenAttestationData = (rawDocument: any): any => {
   if (vc.isSignedDocument(rawDocument) || vc.isRawDocument(rawDocument)) {
     return rawDocument
@@ -186,9 +203,16 @@ export const getAttachments = (rawDocument: any): DocumentAttachment[] => {
   return []
 }
 
+// Length of the run of `char` at the end of `str`, without a backtracking regex.
+const countTrailing = (str: string, char: string): number => {
+  let count = 0
+  while (count < str.length && str[str.length - 1 - count] === char) count++
+  return count
+}
+
 export const formatFileSize = (base64Data: string): string => {
   if (!base64Data) return ''
-  const padding = (base64Data.match(/=+$/) || [''])[0].length
+  const padding = countTrailing(base64Data, '=')
   const bytes = Math.ceil((base64Data.length * 3) / 4) - padding
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
@@ -327,12 +351,15 @@ export const addClassNameIfExist = (className?: string): string => {
  * @param filePath a string that represents the filePath i.e. "static/img/image.png"
  * @returns name of file i.e. "image.png"
  */
+const FILE_NAME_CHAR = /[A-Za-z0-9_.-]/
+
+// The trailing run of file-name characters (letters, digits, "_", ".", "-"), or the
+// whole path when it ends in none. Scans from the end instead of a regex, which
+// backtracked on long paths.
 export const getFileName = (filePath: string): string => {
-  return (
-    filePath.match(/[A-Za-z0-9_.-]+\.[A-Za-z0-9]+$/)?.shift() ||
-    filePath.match(/[A-Za-z0-9_.-]+$/)?.shift() ||
-    filePath
-  )
+  let start = filePath.length
+  while (start > 0 && FILE_NAME_CHAR.test(filePath[start - 1])) start--
+  return filePath.slice(start) || filePath
 }
 
 export const currentDateStr = (): string => {
@@ -374,7 +401,7 @@ export const generateFileName = ({
 }
 
 export const getFileSize = (jsonString: string): number => {
-  if (!jsonString || !jsonString?.length) return 0
+  if (!jsonString?.length) return 0
   const m = encodeURIComponent(jsonString).match(/%[89ABab]/g)
   return jsonString.length + (m ? m.length : 0)
 }
@@ -484,5 +511,6 @@ export const getCredentialFileName = (
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-  return `${base}-${slug || `credential-${index + 1}`}.json`
+  const name = slug || `credential-${index + 1}`
+  return `${base}-${name}.json`
 }

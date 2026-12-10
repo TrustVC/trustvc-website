@@ -4,7 +4,7 @@ interface NotFoundProps {
   isDarkMode: boolean
 }
 
-const NotFound = ({ isDarkMode }: NotFoundProps) => {
+const NotFound = ({ isDarkMode }: Readonly<NotFoundProps>) => {
   return (
     <div className="w-full px-4 flex justify-center">
       <div className="max-w-2xl text-center py-24">

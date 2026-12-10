@@ -7,7 +7,7 @@ interface HomeProps {
   isDarkMode: boolean
 }
 
-const Home = ({ isDarkMode }: HomeProps) => {
+const Home = ({ isDarkMode }: Readonly<HomeProps>) => {
   return (
     <div className="w-full mx-auto">
       <div className="flex flex-col items-center p-[80px] max-w-[1440px] mx-auto">

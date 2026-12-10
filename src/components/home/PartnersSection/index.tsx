@@ -10,7 +10,7 @@ interface PartnersSectionProps {
 const bannerPartners = partners.filter(p => p.bannerLogo)
 const marqueeItems = [...bannerPartners, ...bannerPartners]
 
-const PartnersSection = ({ isDarkMode }: PartnersSectionProps) => {
+const PartnersSection = ({ isDarkMode }: Readonly<PartnersSectionProps>) => {
   const navigate = useNavigate()
 
   return (

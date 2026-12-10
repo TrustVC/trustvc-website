@@ -6,7 +6,7 @@ type ToolkitPageProps = {
   isDarkMode: boolean
 }
 
-const ToolkitPage = ({ isDarkMode }: ToolkitPageProps) => {
+const ToolkitPage = ({ isDarkMode }: Readonly<ToolkitPageProps>) => {
   const [searchParams, setSearchParams] = useSearchParams()
   const toolParam = searchParams.get('tool')
   const active: ToolkitTool = isToolkitTool(toolParam) ? toolParam : 'wrap'
