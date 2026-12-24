@@ -132,6 +132,9 @@ jobs:
     name: Deploy to S3 (Dev) 
     needs: build-dev
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets the job request a GitHub OIDC token to assume the AWS role
     steps:
       - name: Download build artifact
         uses: actions/download-artifact@v4
@@ -139,11 +142,11 @@ jobs:
           name: site-dev
           path: ${{ env.BUILD_DIR }}
 
-      - name: Configure AWS credentials
+      - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_DEV }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_DEV }}
+          role-to-assume: ${{ secrets.AWS_TRUSTVC_ROLE_ARN_DEV }}
+          role-session-name: trustvc-website-dev-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
 
       # Secrets reach run blocks only through env, never ${{ secrets.* }}
